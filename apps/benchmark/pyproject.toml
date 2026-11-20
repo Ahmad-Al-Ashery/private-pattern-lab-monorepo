@@ -13,9 +13,8 @@ dependencies = [
     "xgboost>=2.0",
 ]
 
-[project.optional-dependencies]
-# Fast neighbour sampling for NeighborLoader; wheels are built per torch + CUDA version.
-pyg = ["pyg-lib"]
+# pyg-lib (faster NeighborLoader sampling) is not on PyPI: its wheels are built per torch + CUDA
+# version at https://data.pyg.org/whl/. torch_geometric works without it.
 
 [tool.uv]
 package = false
