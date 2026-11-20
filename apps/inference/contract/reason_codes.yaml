@@ -1,0 +1,189 @@
+# Every reason code an output may carry.
+# Each code: {source, field, op, threshold, text}
+#   source     Postgres table (or "validate" for the contract validator)
+#   field      column on that table
+#   op         eq | gte | in | contains
+#                contains: the JSON list in `field` holds `threshold`
+#   threshold  value compared against; null means not calibrated yet
+#   text       one line an analyst can read
+version: 1
+
+codes:
+  # --- ATO: ato_result, one row per login --------------------------------
+  ato_high_risk_login:
+    source: ato_result
+    field: risk_band
+    op: in
+    threshold: [high, critical]
+    text: Login scored high or critical risk by the ATO model.
+  ato_shared_login_infrastructure:
+    source: ato_result
+    field: n_linked_accounts
+    op: gte
+    threshold: 2
+    text: The login's IP / ASN / device is shared with two or more other accounts.
+  ato_unusual_network:
+    source: ato_result
+    field: freeman_score
+    op: gte
+    threshold: null   # set X from the freeman_score distribution in ato_result
+    text: Login network and device are rare for this account compared with all logins.
+  ato_failed_login:
+    source: ato_result
+    field: login_successful
+    op: eq
+    threshold: false
+    text: The login attempt failed.
+
+  # --- Mule: mule_result.marks (patternlab.mule.etl.config MARK_ORDER) -----------
+  mule_pass_through:
+    source: mule_result
+    field: marks
+    op: contains
+    threshold: pass_through
+    text: Most money that comes in is sent back out.
+  mule_no_pass_through:
+    source: mule_result
+    field: marks
+    op: contains
+    threshold: no_pass_through
+    text: Inbound money is not forwarded on.
+  mule_fan_in:
+    source: mule_result
+    field: marks
+    op: contains
+    threshold: fan_in
+    text: Many distinct payers send money to this account.
+  mule_rapid_forward:
+    source: mule_result
+    field: marks
+    op: contains
+    threshold: rapid_forward
+    text: Money is forwarded within a day of arriving.
+  mule_fast_sending:
+    source: mule_result
+    field: marks
+    op: contains
+    threshold: fast_sending
+    text: Outbound payments are sent at a fast pace.
+  mule_near_threshold:
+    source: mule_result
+    field: marks
+    op: contains
+    threshold: near_threshold
+    text: Payments split just under the cash-reporting line.
+  mule_shared_device:
+    source: mule_result
+    field: marks
+    op: contains
+    threshold: shared_device
+    text: The account's device is used by other accounts.
+  mule_unique_device:
+    source: mule_result
+    field: marks
+    op: contains
+    threshold: unique_device
+    text: The account's device is not shared with other accounts.
+  mule_shared_ip:
+    source: mule_result
+    field: marks
+    op: contains
+    threshold: shared_ip
+    text: The account's IP is used by other accounts.
+  mule_off_hours:
+    source: mule_result
+    field: marks
+    op: contains
+    threshold: off_hours
+    text: Activity has shifted to unusual hours.
+  mule_short_history:
+    source: mule_result
+    field: marks
+    op: contains
+    threshold: short_history
+    text: The account has little transaction history.
+
+  # --- Sequence: sequence_result.sequence_reason_codes (SEPAGen) ---------
+  sepagen_flagged:
+    source: sequence_result
+    field: sequence_reason_codes
+    op: contains
+    threshold: sepagen_flagged
+    text: The payment is unlikely given this entity's earlier payments.
+  category_surprise:
+    source: sequence_result
+    field: sequence_reason_codes
+    op: contains
+    threshold: category_surprise
+    text: The payment category differs from what was expected.
+  amount_surprise:
+    source: sequence_result
+    field: sequence_reason_codes
+    op: contains
+    threshold: amount_surprise
+    text: The amount differs from what was expected.
+  hour_surprise:
+    source: sequence_result
+    field: sequence_reason_codes
+    op: contains
+    threshold: hour_surprise
+    text: The hour of the payment differs from what was expected.
+  day_surprise:
+    source: sequence_result
+    field: sequence_reason_codes
+    op: contains
+    threshold: day_surprise
+    text: The day of the payment differs from what was expected.
+  is_weekend_surprise:
+    source: sequence_result
+    field: sequence_reason_codes
+    op: contains
+    threshold: is_weekend_surprise
+    text: Weekend versus weekday timing differs from what was expected.
+  time_delta_surprise:
+    source: sequence_result
+    field: sequence_reason_codes
+    op: contains
+    threshold: time_delta_surprise
+    text: The gap since the last payment differs from what was expected.
+  country_surprise:
+    source: sequence_result
+    field: sequence_reason_codes
+    op: contains
+    threshold: country_surprise
+    text: Domestic / SEPA / international routing differs from what was expected.
+  is_new_ben_surprise:
+    source: sequence_result
+    field: sequence_reason_codes
+    op: contains
+    threshold: is_new_ben_surprise
+    text: Paying a new or known beneficiary differs from what was expected.
+
+  # --- Motif: motif.reason_codes (motif/compile.py _reason_codes) --------
+  # _reason_codes() also copies the mule marks and sequence codes above.
+  new_beneficiary_then_drain:
+    source: motif
+    field: reason_codes
+    op: contains
+    threshold: new_beneficiary_then_drain
+    text: A new beneficiary was paid and then the account was drained.
+  test_transfer_before_large:
+    source: motif
+    field: reason_codes
+    op: contains
+    threshold: test_transfer_before_large
+    text: A small test transfer came before a large transfer.
+  rapid_high_value_transfer:
+    source: motif
+    field: reason_codes
+    op: contains
+    threshold: rapid_high_value_transfer
+    text: A transfer far larger than this entity's usual amount.
+
+  # --- Contract validator -------------------------------------------------
+  model_output_invalid:
+    source: validate
+    field: json_valid
+    op: eq
+    threshold: false
+    text: Model output did not match the output contract; no intent assigned.

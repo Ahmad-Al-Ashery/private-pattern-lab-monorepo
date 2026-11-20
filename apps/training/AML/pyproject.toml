@@ -1,0 +1,20 @@
+# AML intent training: ETL (Algorithm 2 features + JSONL) then GraphToken.
+# Own environment and lock. Change a tag below to move this project to another release.
+[project]
+name = "training-aml"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "patternlab-aml-etl[llm]",
+    "patternlab-aml-graphtoken[quant]",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+patternlab-aml-etl = { git = "ssh://git@github.com-raptorx/Ahmad-Al-Ashery/pattern-lab-monorepo.git", tag = "aml-etl-v1.0.0", subdirectory = "packages/aml-etl" }
+patternlab-aml-graphtoken = { git = "ssh://git@github.com-raptorx/Ahmad-Al-Ashery/pattern-lab-monorepo.git", tag = "aml-graphtoken-v1.0.0", subdirectory = "packages/aml-graphtoken" }

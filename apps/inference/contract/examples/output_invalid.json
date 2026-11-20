@@ -1,0 +1,15 @@
+{
+  "entity_id": "ACCOUNT:100245",
+  "entity_type": "account",
+  "intent_label": "fraud",
+  "intent_stage": "cash_out",
+  "intent_confidence": "high",
+  "confidence_band": "high",
+  "predicted_next_tactic": null,
+  "recommended_action": "block",
+  "reason_codes": ["looks_suspicious"],
+  "evidence": [],
+  "json_valid": true,
+  "model_name": "mule-lora",
+  "model_version": "v1"
+}

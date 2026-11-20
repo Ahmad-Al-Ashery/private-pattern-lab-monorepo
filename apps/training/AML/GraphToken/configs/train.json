@@ -1,0 +1,46 @@
+{
+  "seed": 42,
+  "data": {
+    "directory": "data",
+    "train_file": "train.jsonl",
+    "validation_file": "validation.jsonl",
+    "test_file": "test.jsonl",
+    "num_workers": 2
+  },
+  "model": {
+    "base_model": "Qwen/Qwen2.5-1.5B",
+    "load_in_4bit": true,
+    "gradient_checkpointing": true,
+    "graph_hidden_size": 256,
+    "graph_layers": 4,
+    "graph_tokens": 8,
+    "feature_hidden_size": 256,
+    "dropout": 0.1,
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "max_new_tokens": 192
+  },
+  "training": {
+    "output_directory": "models",
+    "epochs": 5,
+    "batch_size": 2,
+    "gradient_accumulation_steps": 8,
+    "learning_rate": 0.0002,
+    "weight_decay": 0.01,
+    "max_gradient_norm": 1.0,
+    "class_weighting": "balanced",
+    "generation_loss_weight": 1.0,
+    "early_stopping_patience": 2
+  }
+}
+

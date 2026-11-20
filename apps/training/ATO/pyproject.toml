@@ -1,0 +1,20 @@
+# ATO training: login graph preprocessing (ato-gnn) then the graph-token LLM. Own environment and lock.
+[project]
+name = "training-ato"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "patternlab-ato-gnn[plot]",
+    "patternlab-ato-graphtoken",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+# ato-graphtoken needs ato-gnn>=1,<2; the pin below picks the exact release.
+[tool.uv.sources]
+patternlab-ato-gnn = { git = "ssh://git@github.com-raptorx/Ahmad-Al-Ashery/pattern-lab-monorepo.git", tag = "ato-gnn-v1.0.0", subdirectory = "packages/ato-gnn" }
+patternlab-ato-graphtoken = { git = "ssh://git@github.com-raptorx/Ahmad-Al-Ashery/pattern-lab-monorepo.git", tag = "ato-graphtoken-v1.0.0", subdirectory = "packages/ato-graphtoken" }

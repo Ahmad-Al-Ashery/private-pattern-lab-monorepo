@@ -1,0 +1,48 @@
+# Batch inference (cron): ATO, intent, mule, sequence, motif. One environment for all steps.
+# CPU only: torch comes from the PyTorch CPU index.
+[project]
+name = "inference"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "patternlab-aml-etl",
+    "patternlab-aml-graphtoken",
+    "patternlab-mule-etl",
+    "patternlab-mule-graphtoken",
+    "patternlab-ato-gnn",
+    "patternlab-ato-graphtoken",
+    "patternlab-sequence",
+    "torch",
+    "clickhouse-connect",
+    "psycopg[binary]",
+    "pandas",
+    "polars>=1.25",
+    "pyarrow>=15",
+    "pyyaml",
+    "jsonschema>=4.18",
+    "openai",
+    "python-dotenv",
+    "huggingface-hub>=0.34",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+# Intent runs aml-etl 1.1.0 (ClickHouse + history_key); training/AML is still on 1.0.0.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+patternlab-aml-etl = { git = "ssh://git@github.com-raptorx/Ahmad-Al-Ashery/pattern-lab-monorepo.git", tag = "aml-etl-v1.1.0", subdirectory = "packages/aml-etl" }
+patternlab-aml-graphtoken = { git = "ssh://git@github.com-raptorx/Ahmad-Al-Ashery/pattern-lab-monorepo.git", tag = "aml-graphtoken-v1.0.0", subdirectory = "packages/aml-graphtoken" }
+patternlab-mule-etl = { git = "ssh://git@github.com-raptorx/Ahmad-Al-Ashery/pattern-lab-monorepo.git", tag = "mule-etl-v1.0.0", subdirectory = "packages/mule-etl" }
+patternlab-mule-graphtoken = { git = "ssh://git@github.com-raptorx/Ahmad-Al-Ashery/pattern-lab-monorepo.git", tag = "mule-graphtoken-v1.0.0", subdirectory = "packages/mule-graphtoken" }
+patternlab-ato-gnn = { git = "ssh://git@github.com-raptorx/Ahmad-Al-Ashery/pattern-lab-monorepo.git", tag = "ato-gnn-v1.0.0", subdirectory = "packages/ato-gnn" }
+patternlab-ato-graphtoken = { git = "ssh://git@github.com-raptorx/Ahmad-Al-Ashery/pattern-lab-monorepo.git", tag = "ato-graphtoken-v1.0.0", subdirectory = "packages/ato-graphtoken" }
+patternlab-sequence = { git = "ssh://git@github.com-raptorx/Ahmad-Al-Ashery/pattern-lab-monorepo.git", tag = "sequence-v1.0.0", subdirectory = "packages/sequence" }

@@ -1,0 +1,19 @@
+{
+  "entity_id": "ACCOUNT:100245",
+  "entity_type": "account",
+  "intent_label": "mule",
+  "intent_stage": "cashout",
+  "intent_confidence": 0.84,
+  "confidence_band": "high",
+  "predicted_next_tactic": "cashout",
+  "recommended_action": "hold_or_review_high_risk_outbound_transfer",
+  "reason_codes": ["mule_fan_in", "mule_rapid_forward", "new_beneficiary_then_drain"],
+  "evidence": [
+    {"source": "mule_result", "field": "score", "value": 0.84},
+    {"source": "motif", "field": "motif_id", "value": "NEW_BENEFICIARY_THEN_DRAIN"}
+  ],
+  "analyst_summary": "Many payers fund the account, money is forwarded within a day, and a new beneficiary was paid before the account was drained.",
+  "json_valid": true,
+  "model_name": "mule-lora",
+  "model_version": "v1"
+}

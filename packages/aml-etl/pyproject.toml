@@ -1,0 +1,31 @@
+[project]
+name = "patternlab-aml-etl"
+version = "1.0.0"
+description = "AMLNet Algorithm 2 transaction features and the intent JSONL."
+requires-python = ">=3.11"
+dependencies = [
+    "pandas",
+    "pyarrow",
+    "numpy",
+    "networkx",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+# LLM gold reasons (reason_builder, eval_zeroshot). Not needed for features or programmatic reasons.
+llm = [
+    "langchain-openai",
+    "langchain-google-genai",
+    "langchain-core",
+    "pydantic",
+    "python-dotenv",
+    "openai",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Namespace package: no patternlab/__init__.py and no patternlab/<domain>/__init__.py.
+[tool.hatch.build.targets.wheel]
+packages = ["src/patternlab"]

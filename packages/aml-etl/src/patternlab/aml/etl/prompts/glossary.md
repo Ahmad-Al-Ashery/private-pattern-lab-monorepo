@@ -1,0 +1,19 @@
+- amount: this payment in OMR (Omani rial).
+- structuring_indicator: 48h count of this originator's sends in OMR 550–OMR 2,750 (extra weight near OMR 2,340–OMR 2,720). 0 = no split pattern.
+- velocity: this originator's 24h send rate (count/day). velocity_7d/30d/90d are the same idea over longer windows.
+- velocity_threshold: this originator's observed upper 97th-percentile normal velocity_30d. Compare velocity_30d against it. Null when the originator has no normal observations.
+- degree: unique counterparties for originator or destination on the payer/payee in-out chain graph (same 30d walk as inflow_chain, no amount filter, max depth 7, max 5 unique children per in/out direction).
+- centrality: maximum normalized betweenness centrality of the originator or destination in that chain graph.
+- clustering: maximum local clustering coefficient of the originator or destination in that chain graph.
+- relative_size_7d/30d/90d: this amount vs that originator's prior mean in the lookback (1 = no prior sends).
+- in_n: how many payments arrived at this originator in the prior 24 hours. It is a count of inbound transactions, not an amount and not a count of distinct payers. This row is a send, so it is not included. Example: B pays A, then C pays A, then A pays E — on that last send, in_n is 2. in_n_7d/30d/90d are the same count over those longer windows. cp_in_u is how many distinct payers those inflows came from.
+- cp_out_u, total_in, total_out, forwarding_ratio: the rest of the 24h flow for the originator. total_in is the OMR sum of those inflows. total_out is the OMR sum of this originator's sends in the same window, including this row. forwarding_ratio = total_out/total_in, or 0 if there was no 24h inflow.
+- repeat_payee: 1 if this originator has sent to this destination on any earlier row, else 0. No time limit. This payment does not count.
+- reverse_payee: 1 if this destination has sent to this originator on any earlier row, else 0. No time limit. This payment does not count.
+- *_7d/_30d/_90d flow fields: longer lookbacks of the same flow stats.
+- inflow_chain: JSON forest of the payer tree then the payee tree (max depth 3). [] = none matched. Each node is [id, minutes, amount, reverse_amount, children].
+  - minutes: time gap in minutes between this hop and its immediate parent only, not vs the root/trigger and not a sum of earlier hops. First hop: |this related tx − this trigger tx|. Child/grandchild: |that hop − its own parent|. 0 means they share the same minute.
+  - amount / reverse_amount: the parent→child and child→parent payments that passed the 0%–80% laundering-commission filter vs this trigger amount (about 0.2× to 5× this tx). They are those in-band edge values, not a running total from the grandparent. 0 means that direction had no in-band tx.
+- periodicity_7d/30d/90d: how evenly this originator's own sends are spaced in that window, including this send. Take the time gaps between consecutive sends. periodicity = 1 / (1 + std(gaps) / mean(gaps)). 1 means perfectly regular spacing. Values near 0 mean the gaps are irregular. 0 also means there were fewer than three sends in the window, so there were not two gaps to compare. Inflows are not included.
+- temporal_deviation: how unusual this send's hour is versus this originator's earlier sends.
+- trigger.type, trigger.category: this payment.

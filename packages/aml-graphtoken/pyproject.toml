@@ -1,0 +1,28 @@
+[project]
+name = "patternlab-aml-graphtoken"
+version = "1.0.0"
+description = "GraphToken intent classifier (AML): graph encoder + LoRA LLM."
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.3",
+    "torch-geometric>=2.5",
+    "transformers>=4.45",
+    "peft>=0.13",
+    "accelerate>=0.34",
+    "safetensors>=0.4",
+    "numpy>=1.26",
+    "scikit-learn>=1.4",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+# 4-bit / 8-bit loading for training on small GPUs.
+quant = ["bitsandbytes>=0.43"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Namespace package: no patternlab/__init__.py and no patternlab/<domain>/__init__.py.
+[tool.hatch.build.targets.wheel]
+packages = ["src/patternlab"]

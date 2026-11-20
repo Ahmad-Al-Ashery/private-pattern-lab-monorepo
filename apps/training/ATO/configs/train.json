@@ -1,0 +1,93 @@
+{
+  "data": {
+    "context_dir": "data/context",
+    "use_attack_ip": true,
+    "mask_target_success": true
+  },
+  "llm": {
+    "name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "dtype": "bfloat16",
+    "gradient_checkpointing": false,
+    "lora": {
+      "r": 16,
+      "alpha": 32,
+      "dropout": 0.05,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ]
+    }
+  },
+  "tokenizer": {
+    "hidden": 256,
+    "gnn_layers": 2,
+    "dropout": 0.1,
+    "queries": 4,
+    "heads": 4
+  },
+  "prompt": {
+    "mix": {
+      "original": 2.0,
+      "rephrase": 1.0,
+      "relabel": 1.0,
+      "reverse": 1.0
+    },
+    "shuffle_options": true
+  },
+  "training": {
+    "folds": [],
+    "epochs": 2,
+    "epoch_size": 30000,
+    "batch_size": 32,
+    "grad_accum": 1,
+    "lr_graph": 0.0003,
+    "lr_llm": 0.0001,
+    "weight_decay": 0.01,
+    "warmup": 0.05,
+    "align_steps": 300,
+    "pos_fraction": 0.1,
+    "hard_weight": 3.0,
+    "drop_sessions": 0.15,
+    "tab_noise": 0.05,
+    "max_grad_norm": 1.0,
+    "monitor_negatives": 5000,
+    "select": "last",
+    "num_workers": 8,
+    "seed": 42,
+    "device": "auto"
+  },
+  "evaluation": {
+    "batch_size": 256,
+    "val_negatives": 20000,
+    "test_negatives": 0,
+    "gteval_negatives": 10000,
+    "variants": [
+      "rephrase",
+      "relabel",
+      "reverse",
+      "random",
+      "no_structure",
+      "no_feature_tokens",
+      "no_graph_tokens"
+    ],
+    "fprs": [
+      0.001,
+      0.0001
+    ],
+    "risk_thresholds": [
+      0.3,
+      0.5,
+      0.7
+    ],
+    "bootstrap": 2000,
+    "ensemble_with": []
+  },
+  "output": {
+    "models_dir": "models"
+  }
+}

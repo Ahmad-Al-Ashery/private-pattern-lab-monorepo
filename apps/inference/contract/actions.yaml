@@ -1,0 +1,40 @@
+# {intent, stage, band} -> action. First matching rule wins; "*" matches anything.
+# The last rule is the catch-all.
+version: 1
+
+intents:
+  - aml_risk
+  - benign_merchant_like
+  - mule
+  - ato
+  - unknown_insufficient_evidence
+
+stages:
+  - layering
+  - mule_routing
+  - cashout
+  - beneficiary_setup
+  - credential_testing
+  - dormancy
+  - benign_business_activity
+
+bands: [high, medium, low]
+
+actions:
+  - hold_or_review_high_risk_outbound_transfer
+  - step_up_verification
+  - monitor
+  - no_action
+
+rules:
+  # Money about to leave: hold it.
+  - {intent: mule,     stage: cashout,      band: high,   action: hold_or_review_high_risk_outbound_transfer}
+  - {intent: mule,     stage: mule_routing, band: high,   action: hold_or_review_high_risk_outbound_transfer}
+  - {intent: aml_risk, stage: "*",          band: high,   action: hold_or_review_high_risk_outbound_transfer}
+  # Possible takeover: make the user prove it is them.
+  - {intent: ato,      stage: "*",          band: high,   action: step_up_verification}
+  - {intent: ato,      stage: "*",          band: medium, action: step_up_verification}
+  # Benign: nothing to do.
+  - {intent: benign_merchant_like, stage: "*", band: "*", action: no_action}
+  # Everything else, including unknown_insufficient_evidence.
+  - {intent: "*",      stage: "*",          band: "*",    action: monitor}

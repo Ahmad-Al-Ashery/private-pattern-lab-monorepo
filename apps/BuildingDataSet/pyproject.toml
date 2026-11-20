@@ -1,0 +1,15 @@
+# Builds the merged AMLNet + PhantomLedger dataset in OUTPUT/ (PhantomLedger itself is C++, see PhantomLedger/).
+[project]
+name = "buildingdataset"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas",
+    "polars",
+    "pyarrow",
+    "connectorx",
+    "requests",
+]
+
+[tool.uv]
+package = false

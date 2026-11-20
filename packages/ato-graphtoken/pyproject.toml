@@ -1,0 +1,23 @@
+[project]
+name = "patternlab-ato-graphtoken"
+version = "1.0.0"
+description = "GraphToken ATO classifier: login-graph tokens + LoRA LLM."
+requires-python = ">=3.11"
+dependencies = [
+    "patternlab-ato-gnn>=1.0,<2",
+    "numpy>=1.26",
+    "torch>=2.3",
+    "torch-geometric>=2.5",
+    "transformers>=4.50",
+    "peft>=0.13",
+    "accelerate>=0.34",
+    "safetensors>=0.4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Namespace package: no patternlab/__init__.py and no patternlab/<domain>/__init__.py.
+[tool.hatch.build.targets.wheel]
+packages = ["src/patternlab"]

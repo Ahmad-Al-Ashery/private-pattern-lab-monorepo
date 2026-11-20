@@ -1,0 +1,19 @@
+{
+  "entity_id": "ACCOUNT:100245",
+  "entity_type": "account",
+  "current_identity_state": null,
+  "predicted_identity_state": null,
+  "predicted_next_event": null,
+  "prediction_horizon": null,
+  "confidence_score": 0.84,
+  "features": {
+    "mule_call": "mule",
+    "mule_score": 0.84,
+    "sequence_anomaly_score": 3.2,
+    "outbound_amount": 4200.0
+  },
+  "graph_evidence": [
+    {"relation": "paid", "entity_id": "ACCOUNT:771020", "weight": 0.6}
+  ],
+  "active_triggers": ["NEW_BENEFICIARY_THEN_DRAIN", "mule_fan_in"]
+}

@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raptorx.ai/contract/intent_output.schema.json",
+  "title": "Intent output",
+  "description": "One intelligence object per entity. Enums are generated from actions.yaml and reason_codes.yaml: run python -m contract.validate --write-schema after editing them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entity_id",
+    "entity_type",
+    "intent_label",
+    "intent_stage",
+    "intent_confidence",
+    "confidence_band",
+    "predicted_next_tactic",
+    "recommended_action",
+    "reason_codes",
+    "evidence",
+    "analyst_summary",
+    "json_valid",
+    "model_name",
+    "model_version"
+  ],
+  "properties": {
+    "entity_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entity_type": {
+      "enum": [
+        "account",
+        "card",
+        "customer",
+        "wallet",
+        "merchant",
+        "merchant_text",
+        "unknown"
+      ]
+    },
+    "intent_label": {
+      "enum": [
+        "aml_risk",
+        "benign_merchant_like",
+        "mule",
+        "ato",
+        "unknown_insufficient_evidence"
+      ]
+    },
+    "intent_stage": {
+      "enum": [
+        "layering",
+        "mule_routing",
+        "cashout",
+        "beneficiary_setup",
+        "credential_testing",
+        "dormancy",
+        "benign_business_activity",
+        null
+      ]
+    },
+    "intent_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "confidence_band": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "predicted_next_tactic": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recommended_action": {
+      "enum": [
+        "hold_or_review_high_risk_outbound_transfer",
+        "step_up_verification",
+        "monitor",
+        "no_action"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "ato_high_risk_login",
+          "ato_shared_login_infrastructure",
+          "ato_unusual_network",
+          "ato_failed_login",
+          "mule_pass_through",
+          "mule_no_pass_through",
+          "mule_fan_in",
+          "mule_rapid_forward",
+          "mule_fast_sending",
+          "mule_near_threshold",
+          "mule_shared_device",
+          "mule_unique_device",
+          "mule_shared_ip",
+          "mule_off_hours",
+          "mule_short_history",
+          "sepagen_flagged",
+          "category_surprise",
+          "amount_surprise",
+          "hour_surprise",
+          "day_surprise",
+          "is_weekend_surprise",
+          "time_delta_surprise",
+          "country_surprise",
+          "is_new_ben_surprise",
+          "new_beneficiary_then_drain",
+          "test_transfer_before_large",
+          "rapid_high_value_transfer",
+          "model_output_invalid"
+        ]
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "field"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {}
+        }
+      }
+    },
+    "analyst_summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "json_valid": {
+      "type": "boolean"
+    },
+    "model_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

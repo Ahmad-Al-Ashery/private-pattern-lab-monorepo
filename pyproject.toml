@@ -1,0 +1,38 @@
+# Workspace root = "dev": the live source of every package in packages/, editable.
+# Apps are NOT members. Each app is its own uv project with its own uv.lock and .venv,
+# and it pins package releases (git tags <package>-vX.Y.Z on the remote).
+[project]
+name = "pattern-lab-monorepo"
+version = "0.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "patternlab-aml-etl[llm]",
+    "patternlab-aml-graphtoken",
+    "patternlab-mule-etl",
+    "patternlab-mule-graphtoken",
+    "patternlab-ato-gnn[plot]",
+    "patternlab-ato-graphtoken",
+    "patternlab-sequence",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+exclude = ["apps/*", "apps/training/*"]
+
+[tool.uv.sources]
+patternlab-aml-etl = { workspace = true }
+patternlab-aml-graphtoken = { workspace = true }
+patternlab-mule-etl = { workspace = true }
+patternlab-mule-graphtoken = { workspace = true }
+patternlab-ato-gnn = { workspace = true }
+patternlab-ato-graphtoken = { workspace = true }
+patternlab-sequence = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["packages"]

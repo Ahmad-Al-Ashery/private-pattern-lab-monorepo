@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raptorx.ai/contract/intent_input.schema.json",
+  "title": "Intent input",
+  "description": "What the intent layer receives for one entity. Fields nothing produces yet are null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entity_id",
+    "entity_type",
+    "current_identity_state",
+    "predicted_identity_state",
+    "predicted_next_event",
+    "prediction_horizon",
+    "confidence_score",
+    "features",
+    "graph_evidence",
+    "active_triggers"
+  ],
+  "properties": {
+    "entity_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Typed id as in the ledger join, e.g. ACCOUNT:123, CARD:<pan_token>. Never a raw PAN."
+    },
+    "entity_type": {
+      "enum": ["account", "card", "customer", "wallet", "merchant", "merchant_text"]
+    },
+    "current_identity_state": {
+      "type": ["string", "null"],
+      "description": "Not produced yet."
+    },
+    "predicted_identity_state": {
+      "type": ["string", "null"],
+      "description": "Not produced yet."
+    },
+    "predicted_next_event": {
+      "type": ["string", "null"],
+      "description": "Not produced yet."
+    },
+    "prediction_horizon": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]+[mhd]$",
+      "description": "e.g. 60m, 24h, 7d. Not produced yet."
+    },
+    "confidence_score": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "features": {
+      "type": "object",
+      "description": "Per-entity features, e.g. mule activity, sequence scores, ATO login fields."
+    },
+    "graph_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["relation", "entity_id"],
+        "properties": {
+          "relation": {"type": "string", "minLength": 1},
+          "entity_id": {"type": "string", "minLength": 1},
+          "weight": {"type": ["number", "null"]}
+        }
+      }
+    },
+    "active_triggers": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "description": "Motif ids or reason codes that fired for this entity."
+    }
+  }
+}

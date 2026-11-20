@@ -1,0 +1,718 @@
+bash run.sh
+
+==================== 1 Ingest CSV -> data/store ====================
+19:21:48 INFO atognn.store | stream rba-dataset.csv -> typed parquet ...
+19:21:55 INFO atognn.store | stream rba-dataset.csv -> typed parquet done in 6.8s
+19:21:55 INFO atognn.store | vocabulary user ...
+19:21:55 INFO atognn.store | vocabulary user done in 0.3s
+19:21:55 INFO atognn.store |   user          4304857 distinct values
+19:21:55 INFO atognn.store | vocabulary ip ...
+19:21:56 INFO atognn.store | vocabulary ip done in 0.5s
+19:21:56 INFO atognn.store |   ip            3512330 distinct values
+19:21:56 INFO atognn.store | vocabulary asn ...
+19:21:56 INFO atognn.store | vocabulary asn done in 0.0s
+19:21:56 INFO atognn.store |   asn             12955 distinct values
+19:21:56 INFO atognn.store | vocabulary country ...
+19:21:56 INFO atognn.store | vocabulary country done in 0.1s
+19:21:56 INFO atognn.store |   country           229 distinct values
+19:21:56 INFO atognn.store | vocabulary region ...
+19:21:56 INFO atognn.store | vocabulary region done in 0.1s
+19:21:56 INFO atognn.store |   region           2672 distinct values
+19:21:56 INFO atognn.store | vocabulary city ...
+19:21:56 INFO atognn.store | vocabulary city done in 0.1s
+19:21:56 INFO atognn.store |   city            40522 distinct values
+19:21:56 INFO atognn.store | vocabulary ua ...
+19:21:56 INFO atognn.store | vocabulary ua done in 0.4s
+19:21:57 INFO atognn.store |   ua             420952 distinct values
+19:21:57 INFO atognn.store | vocabulary browser ...
+19:21:57 INFO atognn.store | vocabulary browser done in 0.1s
+19:21:57 INFO atognn.store |   browser          4549 distinct values
+19:21:57 INFO atognn.store | vocabulary os ...
+19:21:57 INFO atognn.store | vocabulary os done in 0.1s
+19:21:57 INFO atognn.store |   os                653 distinct values
+19:21:57 INFO atognn.store | vocabulary device ...
+19:21:57 INFO atognn.store | vocabulary device done in 0.1s
+19:21:57 INFO atognn.store |   device              5 distinct values
+19:21:57 INFO atognn.store | encode categoricals -> store.parquet ...
+19:22:01 INFO atognn.store | encode categoricals -> store.parquet done in 4.6s
+19:22:02 INFO atognn.store | store: {'csv': '../../archive(7)/rba-dataset.csv', 'n_rows_limit': 0, 'n_rows': 31269264, 'ts_min': 1580733810772, 'ts_max': 1614556798756, 'n_ato': 141, 'n_attack_ip': 3096977, 'max_row_id': 31269263}
+
+==================== 2 RBA sample (successful logins) + grouped stratified CV folds ====================
+19:22:03 INFO __main__ | store rows: 31269264 (ATO 141), eligible: 12541442 (ATO 140)
+19:22:04 INFO __main__ | sample: 2000117 rows (140 ATO)
+shape: (5, 3)
+┌──────┬────────┬───────┐
+│ fold ┆ n      ┆ n_ato │
+│ ---  ┆ ---    ┆ ---   │
+│ i8   ┆ u32    ┆ i64   │
+╞══════╪════════╪═══════╡
+│ 0    ┆ 399270 ┆ 28    │
+│ 1    ┆ 401060 ┆ 28    │
+│ 2    ┆ 400220 ┆ 29    │
+│ 3    ┆ 399618 ┆ 28    │
+│ 4    ┆ 399949 ┆ 27    │
+└──────┴────────┴───────┘
+
+==================== 3 Reorder ATO timestamps (70% mid/end, 30% dormant) ====================
+19:22:05 INFO __main__ | 3242 logins across 138 ATO accounts
+19:22:05 INFO __main__ | scenarios (14 accounts without benign logins are always dormant):
+shape: (2, 5)
+┌──────────┬──────────┬────────────┬───────────────┬────────────────────┐
+│ scenario ┆ accounts ┆ ato_logins ┆ mean_position ┆ median_shift_hours │
+│ ---      ┆ ---      ┆ ---        ┆ ---           ┆ ---                │
+│ str      ┆ u32      ┆ i64        ┆ f64           ┆ f64                │
+╞══════════╪══════════╪════════════╪═══════════════╪════════════════════╡
+│ dormant  ┆ 41       ┆ 41         ┆ 0.0           ┆ -467.375186        │
+│ mid_end  ┆ 97       ┆ 100        ┆ 0.762026      ┆ 1969.807627        │
+└──────────┴──────────┴────────────┴───────────────┴────────────────────┘
+
+==================== 4 Graph context + per-login features -> data/context ====================
+19:22:05 INFO __main__ | targets: 2000117  max_rows: 0  reordered ATO: True
+19:22:05 INFO __main__ | load store ...
+19:22:06 INFO __main__ | load store done in 0.9s
+19:22:07 INFO __main__ | build graph indexes ...
+19:22:19 INFO __main__ | build graph indexes done in 12.2s
+19:22:19 INFO __main__ | expand graphs ...
+19:22:20 INFO __main__ |   50000 / 2000117 targets, 1203261 memberships
+19:22:21 INFO __main__ |   100000 / 2000117 targets, 2796766 memberships
+19:22:22 INFO __main__ |   150000 / 2000117 targets, 4513576 memberships
+19:22:23 INFO __main__ |   200000 / 2000117 targets, 6342518 memberships
+19:22:25 INFO __main__ |   250000 / 2000117 targets, 8240167 memberships
+19:22:26 INFO __main__ |   300000 / 2000117 targets, 10168788 memberships
+19:22:27 INFO __main__ |   350000 / 2000117 targets, 12097882 memberships
+19:22:29 INFO __main__ |   400000 / 2000117 targets, 14021292 memberships
+19:22:30 INFO __main__ |   450000 / 2000117 targets, 16009016 memberships
+19:22:32 INFO __main__ |   500000 / 2000117 targets, 18106361 memberships
+19:22:33 INFO __main__ |   550000 / 2000117 targets, 20259594 memberships
+19:22:35 INFO __main__ |   600000 / 2000117 targets, 22374485 memberships
+19:22:36 INFO __main__ |   650000 / 2000117 targets, 24449971 memberships
+19:22:38 INFO __main__ |   700000 / 2000117 targets, 26567049 memberships
+19:22:39 INFO __main__ |   750000 / 2000117 targets, 28730645 memberships
+19:22:41 INFO __main__ |   800000 / 2000117 targets, 30864854 memberships
+19:22:43 INFO __main__ |   850000 / 2000117 targets, 32995139 memberships
+19:22:44 INFO __main__ |   900000 / 2000117 targets, 35145675 memberships
+19:22:46 INFO __main__ |   950000 / 2000117 targets, 37265420 memberships
+19:22:48 INFO __main__ |   1000000 / 2000117 targets, 39424766 memberships
+19:22:49 INFO __main__ |   1050000 / 2000117 targets, 41598388 memberships
+19:22:51 INFO __main__ |   1100000 / 2000117 targets, 43708846 memberships
+19:22:53 INFO __main__ |   1150000 / 2000117 targets, 45915585 memberships
+19:22:54 INFO __main__ |   1200000 / 2000117 targets, 48079087 memberships
+19:22:56 INFO __main__ |   1250000 / 2000117 targets, 50261527 memberships
+19:22:58 INFO __main__ |   1300000 / 2000117 targets, 52523764 memberships
+19:22:59 INFO __main__ |   1350000 / 2000117 targets, 54798522 memberships
+19:23:01 INFO __main__ |   1400000 / 2000117 targets, 57093893 memberships
+19:23:03 INFO __main__ |   1450000 / 2000117 targets, 59347285 memberships
+19:23:04 INFO __main__ |   1500000 / 2000117 targets, 61591018 memberships
+19:23:06 INFO __main__ |   1550000 / 2000117 targets, 63924800 memberships
+19:23:08 INFO __main__ |   1600000 / 2000117 targets, 66189815 memberships
+19:23:09 INFO __main__ |   1650000 / 2000117 targets, 68524942 memberships
+19:23:11 INFO __main__ |   1700000 / 2000117 targets, 70670534 memberships
+19:23:13 INFO __main__ |   1750000 / 2000117 targets, 72775743 memberships
+19:23:14 INFO __main__ |   1800000 / 2000117 targets, 74956042 memberships
+19:23:16 INFO __main__ |   1850000 / 2000117 targets, 77166785 memberships
+19:23:17 INFO __main__ |   1900000 / 2000117 targets, 79430984 memberships
+19:23:19 INFO __main__ |   1950000 / 2000117 targets, 81675562 memberships
+19:23:21 INFO __main__ |   2000000 / 2000117 targets, 83892667 memberships
+19:23:21 INFO __main__ |   2000117 / 2000117 targets, 83897673 memberships
+19:23:21 INFO __main__ | expand graphs done in 61.6s
+19:23:49 INFO __main__ | tabular features ...
+19:23:51 INFO atognn.features | account features ...
+19:23:57 INFO atognn.features | account features done in 6.3s
+19:23:57 INFO atognn.features | Freeman features ip ...
+19:24:15 INFO atognn.features | Freeman features ip done in 17.5s
+19:24:15 INFO atognn.features | Freeman features asn ...
+19:24:28 INFO atognn.features | Freeman features asn done in 13.6s
+19:24:28 INFO atognn.features | Freeman features country ...
+19:24:40 INFO atognn.features | Freeman features country done in 12.0s
+19:24:40 INFO atognn.features | Freeman features region ...
+19:24:49 INFO atognn.features | Freeman features region done in 8.4s
+19:24:49 INFO atognn.features | Freeman features city ...
+19:24:58 INFO atognn.features | Freeman features city done in 9.4s
+19:24:58 INFO atognn.features | Freeman features ua ...
+19:25:14 INFO atognn.features | Freeman features ua done in 16.0s
+19:25:14 INFO atognn.features | Freeman features browser ...
+19:25:28 INFO atognn.features | Freeman features browser done in 14.2s
+19:25:28 INFO atognn.features | Freeman features os ...
+19:25:43 INFO atognn.features | Freeman features os done in 14.5s
+19:25:43 INFO atognn.features | Freeman features device ...
+19:25:54 INFO atognn.features | Freeman features device done in 11.2s
+19:25:54 INFO __main__ | tabular features done in 125.0s
+19:25:54 INFO __main__ | load 23631592 referenced sessions ...
+19:25:55 INFO __main__ | load 23631592 referenced sessions done in 1.1s
+19:26:00 INFO __main__ | graphs: {'mean_sessions': 41.94638263661576, 'p50_sessions': 37.0, 'p95_sessions': 86.0, 'max_sessions': 256, 'share_with_other_accounts': 0.991070522374441, 'mean_linked_accounts': 10.65951641828953}
+19:26:00 INFO __main__ | 111 tabular features; mean by label:
+shape: (2, 6)
+┌───────┬───────────────┬──────────────┬──────────┬──────────────┬──────────────┐
+│ label ┆ freeman_score ┆ country_seen ┆ ip_seen  ┆ acc_n_window ┆ acc_fail_24h │
+│ ---   ┆ ---           ┆ ---          ┆ ---      ┆ ---          ┆ ---          │
+│ i8    ┆ f32           ┆ f32          ┆ f32      ┆ f32          ┆ f32          │
+╞═══════╪═══════════════╪══════════════╪══════════╪══════════════╪══════════════╡
+│ 1     ┆ -41.393082    ┆ 0.328571     ┆ 0.142857 ┆ 1.154319     ┆ 0.070156     │
+│ 0     ┆ -25.856895    ┆ 0.785111     ┆ 0.491203 ┆ 1.20409      ┆ 0.117423     │
+└───────┴───────────────┴──────────────┴──────────┴──────────────┴──────────────┘
+
+==================== 5 Inspect one ATO graph ====================
+19:26:13 INFO __main__ | target:
+shape: (1, 12)
+┌─────────┬─────────┬───────┬──────┬───────────┬────────┬─────────┬────────────┬──────────────────┬───────────────────┬──────┬──────────┐
+│ row_id  ┆ user    ┆ label ┆ fold ┆ inner_val ┆ target ┆ session ┆ n_sessions ┆ n_other_sessions ┆ n_linked_accounts ┆ hard ┆ scenario │
+│ ---     ┆ ---     ┆ ---   ┆ ---  ┆ ---       ┆ ---    ┆ ---     ┆ ---        ┆ ---              ┆ ---               ┆ ---  ┆ ---      │
+│ i64     ┆ i32     ┆ i8    ┆ i8   ┆ bool      ┆ i64    ┆ i32     ┆ i32        ┆ i32              ┆ i32               ┆ bool ┆ str      │
+╞═════════╪═════════╪═══════╪══════╪═══════════╪════════╪═════════╪════════════╪══════════════════╪═══════════════════╪══════╪══════════╡
+│ 1336333 ┆ 1900290 ┆ 1     ┆ 0    ┆ false     ┆ 101937 ┆ 1104342 ┆ 2          ┆ 1                ┆ 1                 ┆ true ┆ dormant  │
+└─────────┴─────────┴───────┴──────┴───────────┴────────┴─────────┴────────────┴──────────────────┴───────────────────┴──────┴──────────┘
+19:26:13 INFO __main__ | graph:
+HeteroData(
+  tab=[1, 111],
+  y=[1],
+  target_id=[1],
+  session={
+    x=[2, 13],
+    target_mask=[2],
+  },
+  account={
+    x=[2, 6],
+    target_mask=[2],
+  },
+  ip={
+    x=[2, 9],
+    vocab=[2],
+  },
+  asn={
+    x=[2, 9],
+    vocab=[2],
+  },
+  country={
+    x=[2, 9],
+    vocab=[2],
+  },
+  region={
+    x=[0, 9],
+    vocab=[0],
+  },
+  city={
+    x=[0, 9],
+    vocab=[0],
+  },
+  ua={
+    x=[1, 9],
+    vocab=[1],
+  },
+  browser={
+    x=[1, 9],
+    vocab=[1],
+  },
+  os={
+    x=[1, 9],
+    vocab=[1],
+  },
+  device={
+    x=[1, 9],
+    vocab=[1],
+  },
+  (account, logged_in, session)={ edge_index=[2, 2] },
+  (session, rev_logged_in, account)={ edge_index=[2, 2] },
+  (session, from_ip, ip)={ edge_index=[2, 2] },
+  (ip, rev_from_ip, session)={ edge_index=[2, 2] },
+  (session, with_ua, ua)={ edge_index=[2, 2] },
+  (ua, rev_with_ua, session)={ edge_index=[2, 2] },
+  (ip, in_asn, asn)={ edge_index=[2, 2] },
+  (asn, rev_in_asn, ip)={ edge_index=[2, 2] },
+  (ip, in_city, city)={ edge_index=[2, 0] },
+  (city, rev_in_city, ip)={ edge_index=[2, 0] },
+  (city, in_region, region)={ edge_index=[2, 0] },
+  (region, rev_in_region, city)={ edge_index=[2, 0] },
+  (region, in_country, country)={ edge_index=[2, 0] },
+  (country, rev_in_country, region)={ edge_index=[2, 0] },
+  (asn, in_country, country)={ edge_index=[2, 2] },
+  (country, rev_in_country, asn)={ edge_index=[2, 2] },
+  (ua, has_browser, browser)={ edge_index=[2, 1] },
+  (browser, rev_has_browser, ua)={ edge_index=[2, 1] },
+  (ua, has_os, os)={ edge_index=[2, 1] },
+  (os, rev_has_os, ua)={ edge_index=[2, 1] },
+  (ua, has_device, device)={ edge_index=[2, 1] },
+  (device, rev_has_device, ua)={ edge_index=[2, 1] }
+)
+19:26:13 INFO __main__ | sessions (node 0 = analysed login):
+shape: (2, 12)
+┌──────┬─────────────────────────┬──────────────────────┬──────┬─────────┬───────────┬──────┬────────────────┬───────────┬───────────────┬──────────────┬───────────────────────────────────────────┐
+│ node ┆ time                    ┆ user_value           ┆ ato  ┆ success ┆ attack_ip ┆ rtt  ┆ ip_value       ┆ asn_value ┆ country_value ┆ device_value ┆ ua_value                                  │
+│ ---  ┆ ---                     ┆ ---                  ┆ ---  ┆ ---     ┆ ---       ┆ ---  ┆ ---            ┆ ---       ┆ ---           ┆ ---          ┆ ---                                       │
+│ i64  ┆ datetime[μs]            ┆ str                  ┆ bool ┆ bool    ┆ bool      ┆ f32  ┆ str            ┆ str       ┆ str           ┆ str          ┆ str                                       │
+╞══════╪═════════════════════════╪══════════════════════╪══════╪═════════╪═══════════╪══════╪════════════════╪═══════════╪═══════════════╪══════════════╪═══════════════════════════════════════════╡
+│ 0    ┆ 2020-02-01 09:47:57.471 ┆ -6437266486594230274 ┆ true ┆ true    ┆ true      ┆ null ┆ 86.104.194.195 ┆ 48874     ┆ RO            ┆ mobile       ┆ Mozilla/5.0 (Linux; Android 5.5.1; CHM-U… │
+│ 1    ┆ 2020-01-31 17:33:41.452 ┆ -5623481246352356725 ┆ true ┆ true    ┆ false     ┆ null ┆ 185.9.163.46   ┆ 197175    ┆ CA            ┆ mobile       ┆ Mozilla/5.0 (Linux; Android 5.5.1; CHM-U… │
+└──────┴─────────────────────────┴──────────────────────┴──────┴─────────┴───────────┴──────┴────────────────┴───────────┴───────────────┴──────────────┴───────────────────────────────────────────┘
+19:26:13 INFO __main__ | account features torch.Size([2, 6]):
+tensor([[0.6931, 0.0000, 0.6931, 0.6931, 0.6931, 0.0000],
+        [0.6931, 0.0000, 0.6931, 0.6931, 0.6931, 1.0000]])
+19:26:13 INFO __main__ | ip node features:
+shape: (2, 9)
+┌────────────┬────────────┬───────────┬─────────────┬────────────────┬─────────────────┬───────────────┬─────────────────┬───────────────────┐
+│ n_sessions ┆ n_accounts ┆ fail_rate ┆ attack_rate ┆ touches_target ┆ seen_by_account ┆ account_share ┆ account_recency ┆ global_popularity │
+│ ---        ┆ ---        ┆ ---       ┆ ---         ┆ ---            ┆ ---             ┆ ---           ┆ ---             ┆ ---               │
+│ f32        ┆ f32        ┆ f32       ┆ f32         ┆ f32            ┆ f32             ┆ f32           ┆ f32             ┆ f32               │
+╞════════════╪════════════╪═══════════╪═════════════╪════════════════╪═════════════════╪═══════════════╪═════════════════╪═══════════════════╡
+│ 0.693147   ┆ 0.693147   ┆ 0.0       ┆ 1.0         ┆ 1.0            ┆ 0.0             ┆ 0.0           ┆ 0.0             ┆ 0.084479          │
+│ 0.693147   ┆ 0.693147   ┆ 0.0       ┆ 0.0         ┆ 0.0            ┆ 0.0             ┆ 0.0           ┆ 0.0             ┆ 0.0533            │
+└────────────┴────────────┴───────────┴─────────────┴────────────────┴─────────────────┴───────────────┴─────────────────┴───────────────────┘
+19:26:13 INFO __main__ | country node features:
+shape: (2, 9)
+┌────────────┬────────────┬───────────┬─────────────┬────────────────┬─────────────────┬───────────────┬─────────────────┬───────────────────┐
+│ n_sessions ┆ n_accounts ┆ fail_rate ┆ attack_rate ┆ touches_target ┆ seen_by_account ┆ account_share ┆ account_recency ┆ global_popularity │
+│ ---        ┆ ---        ┆ ---       ┆ ---         ┆ ---            ┆ ---             ┆ ---           ┆ ---             ┆ ---               │
+│ f32        ┆ f32        ┆ f32       ┆ f32         ┆ f32            ┆ f32             ┆ f32           ┆ f32             ┆ f32               │
+╞════════════╪════════════╪═══════════╪═════════════╪════════════════╪═════════════════╪═══════════════╪═════════════════╪═══════════════════╡
+│ 0.693147   ┆ 0.693147   ┆ 0.0       ┆ 0.0         ┆ 0.0            ┆ 0.0             ┆ 0.0           ┆ 0.0             ┆ 0.728417          │
+│ 0.693147   ┆ 0.693147   ┆ 0.0       ┆ 1.0         ┆ 1.0            ┆ 0.0             ┆ 0.0           ┆ 0.0             ┆ 0.71403           │
+└────────────┴────────────┴───────────┴─────────────┴────────────────┴─────────────────┴───────────────┴─────────────────┴───────────────────┘
+19:26:13 INFO __main__ | ua node features:
+shape: (1, 9)
+┌────────────┬────────────┬───────────┬─────────────┬────────────────┬─────────────────┬───────────────┬─────────────────┬───────────────────┐
+│ n_sessions ┆ n_accounts ┆ fail_rate ┆ attack_rate ┆ touches_target ┆ seen_by_account ┆ account_share ┆ account_recency ┆ global_popularity │
+│ ---        ┆ ---        ┆ ---       ┆ ---         ┆ ---            ┆ ---             ┆ ---           ┆ ---             ┆ ---               │
+│ f32        ┆ f32        ┆ f32       ┆ f32         ┆ f32            ┆ f32             ┆ f32           ┆ f32             ┆ f32               │
+╞════════════╪════════════╪═══════════╪═════════════╪════════════════╪═════════════════╪═══════════════╪═════════════════╪═══════════════════╡
+│ 1.098612   ┆ 1.098612   ┆ 0.0       ┆ 0.5         ┆ 1.0            ┆ 0.0             ┆ 0.0           ┆ 0.0             ┆ 0.335972          │
+└────────────┴────────────┴───────────┴─────────────┴────────────────┴─────────────────┴───────────────┴─────────────────┴───────────────────┘
+19:26:13 INFO __main__ | tabular features (standardised), Freeman part:
+  ip_seen                      -0.983
+  ip_freeman                   +5.169
+  asn_seen                     -1.576
+  asn_freeman                  +0.686
+  country_seen                 -1.931
+  country_freeman              +0.727
+  region_seen                  -0.793
+  region_freeman               +0.867
+  city_seen                    -0.744
+  city_freeman                 +0.976
+  ua_seen                      -0.909
+  ua_freeman                   +1.562
+  browser_seen                 -1.025
+  browser_freeman              +1.156
+  os_seen                      -1.312
+  os_freeman                   +1.270
+  device_seen                  -1.662
+  device_freeman               +0.192
+  freeman_score                +3.099
+19:26:13 INFO __main__ | plot written to data/inspect/graph_101937.png
+
+==================== 6 Export + validate the instruction JSONL (fold 0 sample, for review) ====================
+/home/hack/Desktop/raptorx/projects/ATO/gnn2/graphToken/data/jsonl/fold0/train.jsonl: 2097 logins (97 ATO) x 22 instructions
+/home/hack/Desktop/raptorx/projects/ATO/gnn2/graphToken/data/jsonl/fold0/val.jsonl: 2015 logins (15 ATO) x 22 instructions
+/home/hack/Desktop/raptorx/projects/ATO/gnn2/graphToken/data/jsonl/fold0/test.jsonl: 2028 logins (28 ATO) x 22 instructions
+3 files, 135080 lines, 0 problems
+
+==================== 7 Train the graph-token LLM (one per fold) ====================
+19:26:31 INFO httpx | HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
+19:26:31 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+19:26:32 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+19:26:32 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+19:26:33 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/tokenizer_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Ftokenizer_config.json=&etag=%2207bfe0640cb5a0037f9322287fbfc682806cf672%22 "HTTP/1.1 200 OK"
+19:26:33 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+19:26:33 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+19:26:34 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct "HTTP/1.1 200 OK"
+19:26:34 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+19:26:34 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+19:26:34 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+19:26:34 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 338/338 [00:00<00:00, 7626.09it/s]
+19:26:35 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+19:26:35 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%22dfc11073787daf1b0f9c0f1499487ab5f4c93738%22 "HTTP/1.1 200 OK"
+19:26:37 INFO graphtoken.training | fold 0: 23 graph tokens per login, graph tokenizer 9.64M params, LoRA 18.46M params
+19:27:05 INFO graphtoken.training |   fold 0 epoch 1  batch    50/938  loss 0.5703  56 graphs/s
+19:27:34 INFO graphtoken.training |   fold 0 epoch 1  batch   100/938  loss 0.4858  56 graphs/s
+19:28:02 INFO graphtoken.training |   fold 0 epoch 1  batch   150/938  loss 0.4051  56 graphs/s
+19:28:31 INFO graphtoken.training |   fold 0 epoch 1  batch   200/938  loss 0.3457  56 graphs/s
+19:29:00 INFO graphtoken.training |   fold 0 epoch 1  batch   250/938  loss 0.3038  56 graphs/s
+19:29:29 INFO graphtoken.training | fold 0: alignment done after 300 steps, LoRA unfrozen
+19:29:29 INFO graphtoken.training |   fold 0 epoch 1  batch   300/938  loss 0.2706  56 graphs/s
+19:29:59 INFO graphtoken.training |   fold 0 epoch 1  batch   350/938  loss 0.2467  55 graphs/s
+19:30:30 INFO graphtoken.training |   fold 0 epoch 1  batch   400/938  loss 0.2296  55 graphs/s
+19:31:02 INFO graphtoken.training |   fold 0 epoch 1  batch   450/938  loss 0.2156  54 graphs/s
+19:31:32 INFO graphtoken.training |   fold 0 epoch 1  batch   500/938  loss 0.2016  54 graphs/s
+19:32:03 INFO graphtoken.training |   fold 0 epoch 1  batch   550/938  loss 0.1879  54 graphs/s
+19:32:34 INFO graphtoken.training |   fold 0 epoch 1  batch   600/938  loss 0.1770  54 graphs/s
+19:33:05 INFO graphtoken.training |   fold 0 epoch 1  batch   650/938  loss 0.1660  54 graphs/s
+19:33:35 INFO graphtoken.training |   fold 0 epoch 1  batch   700/938  loss 0.1576  54 graphs/s
+19:34:06 INFO graphtoken.training |   fold 0 epoch 1  batch   750/938  loss 0.1503  53 graphs/s
+19:34:37 INFO graphtoken.training |   fold 0 epoch 1  batch   800/938  loss 0.1438  53 graphs/s
+19:35:08 INFO graphtoken.training |   fold 0 epoch 1  batch   850/938  loss 0.1379  53 graphs/s
+19:35:39 INFO graphtoken.training |   fold 0 epoch 1  batch   900/938  loss 0.1315  53 graphs/s
+19:36:38 INFO graphtoken.training | fold 0 epoch 1  loss 0.1279  val(sub) roc_auc 0.8735  pr_auc(weighted) 0.6805  label mass 0.944
+19:37:10 INFO graphtoken.training |   fold 0 epoch 2  batch    50/938  loss 0.0146  50 graphs/s
+19:37:41 INFO graphtoken.training |   fold 0 epoch 2  batch   100/938  loss 0.0191  51 graphs/s
+19:38:12 INFO graphtoken.training |   fold 0 epoch 2  batch   150/938  loss 0.0235  51 graphs/s
+19:38:43 INFO graphtoken.training |   fold 0 epoch 2  batch   200/938  loss 0.0240  51 graphs/s
+19:39:14 INFO graphtoken.training |   fold 0 epoch 2  batch   250/938  loss 0.0219  51 graphs/s
+19:39:45 INFO graphtoken.training |   fold 0 epoch 2  batch   300/938  loss 0.0195  51 graphs/s
+19:40:17 INFO graphtoken.training |   fold 0 epoch 2  batch   350/938  loss 0.0184  51 graphs/s
+19:40:48 INFO graphtoken.training |   fold 0 epoch 2  batch   400/938  loss 0.0175  51 graphs/s
+19:41:19 INFO graphtoken.training |   fold 0 epoch 2  batch   450/938  loss 0.0166  51 graphs/s
+19:41:50 INFO graphtoken.training |   fold 0 epoch 2  batch   500/938  loss 0.0158  51 graphs/s
+19:42:21 INFO graphtoken.training |   fold 0 epoch 2  batch   550/938  loss 0.0151  51 graphs/s
+19:42:53 INFO graphtoken.training |   fold 0 epoch 2  batch   600/938  loss 0.0148  51 graphs/s
+19:43:24 INFO graphtoken.training |   fold 0 epoch 2  batch   650/938  loss 0.0142  51 graphs/s
+19:43:55 INFO graphtoken.training |   fold 0 epoch 2  batch   700/938  loss 0.0136  51 graphs/s
+19:44:26 INFO graphtoken.training |   fold 0 epoch 2  batch   750/938  loss 0.0128  51 graphs/s
+19:44:57 INFO graphtoken.training |   fold 0 epoch 2  batch   800/938  loss 0.0123  51 graphs/s
+19:45:28 INFO graphtoken.training |   fold 0 epoch 2  batch   850/938  loss 0.0116  51 graphs/s
+19:45:58 INFO graphtoken.training |   fold 0 epoch 2  batch   900/938  loss 0.0112  51 graphs/s
+19:46:58 INFO graphtoken.training | fold 0 epoch 2  loss 0.0111  val(sub) roc_auc 0.9252  pr_auc(weighted) 0.6920  label mass 0.980
+19:46:59 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+19:46:59 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+19:46:59 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+19:46:59 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/tokenizer_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Ftokenizer_config.json=&etag=%2207bfe0640cb5a0037f9322287fbfc682806cf672%22 "HTTP/1.1 200 OK"
+19:46:59 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+19:46:59 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+19:47:00 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct "HTTP/1.1 200 OK"
+19:47:00 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+19:47:00 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+19:47:00 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+19:47:00 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 338/338 [00:00<00:00, 9366.06it/s]
+19:47:00 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+19:47:01 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%22dfc11073787daf1b0f9c0f1499487ab5f4c93738%22 "HTTP/1.1 200 OK"
+19:47:02 INFO graphtoken.training | fold 1: 23 graph tokens per login, graph tokenizer 9.64M params, LoRA 18.46M params
+19:47:32 INFO graphtoken.training |   fold 1 epoch 1  batch    50/938  loss 0.5464  53 graphs/s
+19:48:01 INFO graphtoken.training |   fold 1 epoch 1  batch   100/938  loss 0.4300  54 graphs/s
+19:48:30 INFO graphtoken.training |   fold 1 epoch 1  batch   150/938  loss 0.3470  55 graphs/s
+19:48:59 INFO graphtoken.training |   fold 1 epoch 1  batch   200/938  loss 0.2997  55 graphs/s
+19:49:27 INFO graphtoken.training |   fold 1 epoch 1  batch   250/938  loss 0.2697  55 graphs/s
+19:49:56 INFO graphtoken.training | fold 1: alignment done after 300 steps, LoRA unfrozen
+19:49:56 INFO graphtoken.training |   fold 1 epoch 1  batch   300/938  loss 0.2412  55 graphs/s
+19:50:27 INFO graphtoken.training |   fold 1 epoch 1  batch   350/938  loss 0.2255  55 graphs/s
+19:50:58 INFO graphtoken.training |   fold 1 epoch 1  batch   400/938  loss 0.2085  54 graphs/s
+19:51:29 INFO graphtoken.training |   fold 1 epoch 1  batch   450/938  loss 0.1924  54 graphs/s
+19:52:00 INFO graphtoken.training |   fold 1 epoch 1  batch   500/938  loss 0.1770  54 graphs/s
+19:52:31 INFO graphtoken.training |   fold 1 epoch 1  batch   550/938  loss 0.1649  53 graphs/s
+19:53:02 INFO graphtoken.training |   fold 1 epoch 1  batch   600/938  loss 0.1550  53 graphs/s
+19:53:33 INFO graphtoken.training |   fold 1 epoch 1  batch   650/938  loss 0.1461  53 graphs/s
+19:54:04 INFO graphtoken.training |   fold 1 epoch 1  batch   700/938  loss 0.1381  53 graphs/s
+19:54:35 INFO graphtoken.training |   fold 1 epoch 1  batch   750/938  loss 0.1318  53 graphs/s
+19:55:06 INFO graphtoken.training |   fold 1 epoch 1  batch   800/938  loss 0.1252  53 graphs/s
+19:55:37 INFO graphtoken.training |   fold 1 epoch 1  batch   850/938  loss 0.1191  53 graphs/s
+19:56:07 INFO graphtoken.training |   fold 1 epoch 1  batch   900/938  loss 0.1134  53 graphs/s
+19:57:07 INFO graphtoken.training | fold 1 epoch 1  loss 0.1095  val(sub) roc_auc 0.9005  pr_auc(weighted) 0.1025  label mass 0.997
+19:57:39 INFO graphtoken.training |   fold 1 epoch 2  batch    50/938  loss 0.0045  51 graphs/s
+19:58:10 INFO graphtoken.training |   fold 1 epoch 2  batch   100/938  loss 0.0160  51 graphs/s
+19:58:41 INFO graphtoken.training |   fold 1 epoch 2  batch   150/938  loss 0.0137  51 graphs/s
+19:59:12 INFO graphtoken.training |   fold 1 epoch 2  batch   200/938  loss 0.0126  51 graphs/s
+19:59:43 INFO graphtoken.training |   fold 1 epoch 2  batch   250/938  loss 0.0116  51 graphs/s
+20:00:14 INFO graphtoken.training |   fold 1 epoch 2  batch   300/938  loss 0.0102  52 graphs/s
+20:00:45 INFO graphtoken.training |   fold 1 epoch 2  batch   350/938  loss 0.0102  52 graphs/s
+20:01:16 INFO graphtoken.training |   fold 1 epoch 2  batch   400/938  loss 0.0090  52 graphs/s
+20:01:46 INFO graphtoken.training |   fold 1 epoch 2  batch   450/938  loss 0.0087  52 graphs/s
+20:02:17 INFO graphtoken.training |   fold 1 epoch 2  batch   500/938  loss 0.0083  52 graphs/s
+20:02:48 INFO graphtoken.training |   fold 1 epoch 2  batch   550/938  loss 0.0082  52 graphs/s
+20:03:19 INFO graphtoken.training |   fold 1 epoch 2  batch   600/938  loss 0.0077  52 graphs/s
+20:03:50 INFO graphtoken.training |   fold 1 epoch 2  batch   650/938  loss 0.0076  52 graphs/s
+20:04:21 INFO graphtoken.training |   fold 1 epoch 2  batch   700/938  loss 0.0072  52 graphs/s
+20:04:52 INFO graphtoken.training |   fold 1 epoch 2  batch   750/938  loss 0.0068  52 graphs/s
+20:05:23 INFO graphtoken.training |   fold 1 epoch 2  batch   800/938  loss 0.0065  52 graphs/s
+20:05:53 INFO graphtoken.training |   fold 1 epoch 2  batch   850/938  loss 0.0067  52 graphs/s
+20:06:25 INFO graphtoken.training |   fold 1 epoch 2  batch   900/938  loss 0.0065  52 graphs/s
+20:07:24 INFO graphtoken.training | fold 1 epoch 2  loss 0.0063  val(sub) roc_auc 0.9099  pr_auc(weighted) 0.0871  label mass 1.000
+20:07:25 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+20:07:25 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+20:07:25 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+20:07:25 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/tokenizer_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Ftokenizer_config.json=&etag=%2207bfe0640cb5a0037f9322287fbfc682806cf672%22 "HTTP/1.1 200 OK"
+20:07:25 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+20:07:25 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+20:07:26 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct "HTTP/1.1 200 OK"
+20:07:26 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+20:07:26 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+20:07:26 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+20:07:26 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 338/338 [00:00<00:00, 10318.17it/s]
+20:07:26 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+20:07:26 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%22dfc11073787daf1b0f9c0f1499487ab5f4c93738%22 "HTTP/1.1 200 OK"
+20:07:28 INFO graphtoken.training | fold 2: 23 graph tokens per login, graph tokenizer 9.64M params, LoRA 18.46M params
+20:07:58 INFO graphtoken.training |   fold 2 epoch 1  batch    50/938  loss 0.4602  54 graphs/s
+20:08:27 INFO graphtoken.training |   fold 2 epoch 1  batch   100/938  loss 0.3546  54 graphs/s
+20:08:56 INFO graphtoken.training |   fold 2 epoch 1  batch   150/938  loss 0.3016  54 graphs/s
+20:09:25 INFO graphtoken.training |   fold 2 epoch 1  batch   200/938  loss 0.2661  54 graphs/s
+20:09:54 INFO graphtoken.training |   fold 2 epoch 1  batch   250/938  loss 0.2393  55 graphs/s
+20:10:23 INFO graphtoken.training | fold 2: alignment done after 300 steps, LoRA unfrozen
+20:10:23 INFO graphtoken.training |   fold 2 epoch 1  batch   300/938  loss 0.2152  55 graphs/s
+20:10:54 INFO graphtoken.training |   fold 2 epoch 1  batch   350/938  loss 0.2047  54 graphs/s
+20:11:25 INFO graphtoken.training |   fold 2 epoch 1  batch   400/938  loss 0.1906  54 graphs/s
+20:11:56 INFO graphtoken.training |   fold 2 epoch 1  batch   450/938  loss 0.1760  54 graphs/s
+20:12:27 INFO graphtoken.training |   fold 2 epoch 1  batch   500/938  loss 0.1646  53 graphs/s
+20:12:59 INFO graphtoken.training |   fold 2 epoch 1  batch   550/938  loss 0.1538  53 graphs/s
+20:13:30 INFO graphtoken.training |   fold 2 epoch 1  batch   600/938  loss 0.1458  53 graphs/s
+20:14:01 INFO graphtoken.training |   fold 2 epoch 1  batch   650/938  loss 0.1381  53 graphs/s
+20:14:33 INFO graphtoken.training |   fold 2 epoch 1  batch   700/938  loss 0.1319  53 graphs/s
+20:15:04 INFO graphtoken.training |   fold 2 epoch 1  batch   750/938  loss 0.1255  53 graphs/s
+20:15:35 INFO graphtoken.training |   fold 2 epoch 1  batch   800/938  loss 0.1196  53 graphs/s
+20:16:06 INFO graphtoken.training |   fold 2 epoch 1  batch   850/938  loss 0.1140  52 graphs/s
+20:16:37 INFO graphtoken.training |   fold 2 epoch 1  batch   900/938  loss 0.1091  52 graphs/s
+20:17:37 INFO graphtoken.training | fold 2 epoch 1  loss 0.1061  val(sub) roc_auc 0.8498  pr_auc(weighted) 0.4513  label mass 0.925
+20:18:09 INFO graphtoken.training |   fold 2 epoch 2  batch    50/938  loss 0.0163  51 graphs/s
+20:18:40 INFO graphtoken.training |   fold 2 epoch 2  batch   100/938  loss 0.0218  51 graphs/s
+20:19:11 INFO graphtoken.training |   fold 2 epoch 2  batch   150/938  loss 0.0214  51 graphs/s
+20:19:42 INFO graphtoken.training |   fold 2 epoch 2  batch   200/938  loss 0.0211  51 graphs/s
+20:20:13 INFO graphtoken.training |   fold 2 epoch 2  batch   250/938  loss 0.0189  51 graphs/s
+20:20:45 INFO graphtoken.training |   fold 2 epoch 2  batch   300/938  loss 0.0175  51 graphs/s
+20:21:16 INFO graphtoken.training |   fold 2 epoch 2  batch   350/938  loss 0.0176  51 graphs/s
+20:21:47 INFO graphtoken.training |   fold 2 epoch 2  batch   400/938  loss 0.0175  51 graphs/s
+20:22:18 INFO graphtoken.training |   fold 2 epoch 2  batch   450/938  loss 0.0173  51 graphs/s
+20:22:49 INFO graphtoken.training |   fold 2 epoch 2  batch   500/938  loss 0.0163  51 graphs/s
+20:23:20 INFO graphtoken.training |   fold 2 epoch 2  batch   550/938  loss 0.0154  51 graphs/s
+20:23:51 INFO graphtoken.training |   fold 2 epoch 2  batch   600/938  loss 0.0149  51 graphs/s
+20:24:22 INFO graphtoken.training |   fold 2 epoch 2  batch   650/938  loss 0.0146  51 graphs/s
+20:24:54 INFO graphtoken.training |   fold 2 epoch 2  batch   700/938  loss 0.0138  51 graphs/s
+20:25:25 INFO graphtoken.training |   fold 2 epoch 2  batch   750/938  loss 0.0138  51 graphs/s
+20:25:57 INFO graphtoken.training |   fold 2 epoch 2  batch   800/938  loss 0.0136  51 graphs/s
+20:26:28 INFO graphtoken.training |   fold 2 epoch 2  batch   850/938  loss 0.0131  51 graphs/s
+20:26:59 INFO graphtoken.training |   fold 2 epoch 2  batch   900/938  loss 0.0126  51 graphs/s
+20:27:59 INFO graphtoken.training | fold 2 epoch 2  loss 0.0121  val(sub) roc_auc 0.8858  pr_auc(weighted) 0.4675  label mass 0.962
+20:28:00 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+20:28:00 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+20:28:00 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+20:28:00 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/tokenizer_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Ftokenizer_config.json=&etag=%2207bfe0640cb5a0037f9322287fbfc682806cf672%22 "HTTP/1.1 200 OK"
+20:28:01 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+20:28:01 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+20:28:01 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct "HTTP/1.1 200 OK"
+20:28:02 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+20:28:02 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+20:28:02 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+20:28:02 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 338/338 [00:00<00:00, 9232.78it/s]
+20:28:03 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+20:28:04 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%22dfc11073787daf1b0f9c0f1499487ab5f4c93738%22 "HTTP/1.1 200 OK"
+20:28:05 INFO graphtoken.training | fold 3: 23 graph tokens per login, graph tokenizer 9.64M params, LoRA 18.46M params
+20:28:36 INFO graphtoken.training |   fold 3 epoch 1  batch    50/938  loss 0.5224  52 graphs/s
+20:29:05 INFO graphtoken.training |   fold 3 epoch 1  batch   100/938  loss 0.3915  53 graphs/s
+20:29:34 INFO graphtoken.training |   fold 3 epoch 1  batch   150/938  loss 0.3146  54 graphs/s
+20:30:04 INFO graphtoken.training |   fold 3 epoch 1  batch   200/938  loss 0.2654  54 graphs/s
+20:30:33 INFO graphtoken.training |   fold 3 epoch 1  batch   250/938  loss 0.2268  54 graphs/s
+20:31:02 INFO graphtoken.training | fold 3: alignment done after 300 steps, LoRA unfrozen
+20:31:02 INFO graphtoken.training |   fold 3 epoch 1  batch   300/938  loss 0.1962  54 graphs/s
+20:31:33 INFO graphtoken.training |   fold 3 epoch 1  batch   350/938  loss 0.1798  54 graphs/s
+20:32:05 INFO graphtoken.training |   fold 3 epoch 1  batch   400/938  loss 0.1642  53 graphs/s
+20:32:36 INFO graphtoken.training |   fold 3 epoch 1  batch   450/938  loss 0.1495  53 graphs/s
+20:33:08 INFO graphtoken.training |   fold 3 epoch 1  batch   500/938  loss 0.1393  53 graphs/s
+20:33:39 INFO graphtoken.training |   fold 3 epoch 1  batch   550/938  loss 0.1297  53 graphs/s
+20:34:10 INFO graphtoken.training |   fold 3 epoch 1  batch   600/938  loss 0.1225  53 graphs/s
+20:34:41 INFO graphtoken.training |   fold 3 epoch 1  batch   650/938  loss 0.1156  53 graphs/s
+20:35:12 INFO graphtoken.training |   fold 3 epoch 1  batch   700/938  loss 0.1091  52 graphs/s
+20:35:43 INFO graphtoken.training |   fold 3 epoch 1  batch   750/938  loss 0.1042  52 graphs/s
+20:36:14 INFO graphtoken.training |   fold 3 epoch 1  batch   800/938  loss 0.0991  52 graphs/s
+20:36:45 INFO graphtoken.training |   fold 3 epoch 1  batch   850/938  loss 0.0937  52 graphs/s
+20:37:17 INFO graphtoken.training |   fold 3 epoch 1  batch   900/938  loss 0.0896  52 graphs/s
+20:38:17 INFO graphtoken.training | fold 3 epoch 1  loss 0.0864  val(sub) roc_auc 0.9988  pr_auc(weighted) 0.1168  label mass 0.994
+20:38:49 INFO graphtoken.training |   fold 3 epoch 2  batch    50/938  loss 0.0134  50 graphs/s
+20:39:21 INFO graphtoken.training |   fold 3 epoch 2  batch   100/938  loss 0.0072  51 graphs/s
+20:39:52 INFO graphtoken.training |   fold 3 epoch 2  batch   150/938  loss 0.0103  51 graphs/s
+20:40:23 INFO graphtoken.training |   fold 3 epoch 2  batch   200/938  loss 0.0106  51 graphs/s
+20:40:54 INFO graphtoken.training |   fold 3 epoch 2  batch   250/938  loss 0.0115  51 graphs/s
+20:41:26 INFO graphtoken.training |   fold 3 epoch 2  batch   300/938  loss 0.0097  51 graphs/s
+20:41:57 INFO graphtoken.training |   fold 3 epoch 2  batch   350/938  loss 0.0096  51 graphs/s
+20:42:28 INFO graphtoken.training |   fold 3 epoch 2  batch   400/938  loss 0.0102  51 graphs/s
+20:42:59 INFO graphtoken.training |   fold 3 epoch 2  batch   450/938  loss 0.0092  51 graphs/s
+20:43:30 INFO graphtoken.training |   fold 3 epoch 2  batch   500/938  loss 0.0084  51 graphs/s
+20:44:01 INFO graphtoken.training |   fold 3 epoch 2  batch   550/938  loss 0.0077  51 graphs/s
+20:44:32 INFO graphtoken.training |   fold 3 epoch 2  batch   600/938  loss 0.0074  51 graphs/s
+20:45:03 INFO graphtoken.training |   fold 3 epoch 2  batch   650/938  loss 0.0070  51 graphs/s
+20:45:34 INFO graphtoken.training |   fold 3 epoch 2  batch   700/938  loss 0.0067  51 graphs/s
+20:46:05 INFO graphtoken.training |   fold 3 epoch 2  batch   750/938  loss 0.0065  51 graphs/s
+20:46:36 INFO graphtoken.training |   fold 3 epoch 2  batch   800/938  loss 0.0064  51 graphs/s
+20:47:07 INFO graphtoken.training |   fold 3 epoch 2  batch   850/938  loss 0.0062  51 graphs/s
+20:47:38 INFO graphtoken.training |   fold 3 epoch 2  batch   900/938  loss 0.0058  51 graphs/s
+20:48:37 INFO graphtoken.training | fold 3 epoch 2  loss 0.0060  val(sub) roc_auc 0.9825  pr_auc(weighted) 0.2923  label mass 0.996
+20:48:38 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+20:48:38 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+20:48:39 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+20:48:39 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/tokenizer_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Ftokenizer_config.json=&etag=%2207bfe0640cb5a0037f9322287fbfc682806cf672%22 "HTTP/1.1 200 OK"
+20:48:39 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+20:48:39 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+20:48:39 INFO httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct "HTTP/1.1 200 OK"
+20:48:40 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+20:48:40 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+20:48:40 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+20:48:40 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 338/338 [00:00<00:00, 11318.22it/s]
+20:48:40 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+20:48:40 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%22dfc11073787daf1b0f9c0f1499487ab5f4c93738%22 "HTTP/1.1 200 OK"
+20:48:41 INFO graphtoken.training | fold 4: 23 graph tokens per login, graph tokenizer 9.64M params, LoRA 18.46M params
+20:49:12 INFO graphtoken.training |   fold 4 epoch 1  batch    50/938  loss 0.5157  53 graphs/s
+20:49:41 INFO graphtoken.training |   fold 4 epoch 1  batch   100/938  loss 0.3626  54 graphs/s
+20:50:10 INFO graphtoken.training |   fold 4 epoch 1  batch   150/938  loss 0.3084  54 graphs/s
+20:50:39 INFO graphtoken.training |   fold 4 epoch 1  batch   200/938  loss 0.2679  55 graphs/s
+20:51:08 INFO graphtoken.training |   fold 4 epoch 1  batch   250/938  loss 0.2469  55 graphs/s
+20:51:37 INFO graphtoken.training | fold 4: alignment done after 300 steps, LoRA unfrozen
+20:51:37 INFO graphtoken.training |   fold 4 epoch 1  batch   300/938  loss 0.2728  55 graphs/s
+20:52:09 INFO graphtoken.training |   fold 4 epoch 1  batch   350/938  loss 0.2794  54 graphs/s
+20:52:40 INFO graphtoken.training |   fold 4 epoch 1  batch   400/938  loss 0.2880  54 graphs/s
+20:53:12 INFO graphtoken.training |   fold 4 epoch 1  batch   450/938  loss 0.2847  53 graphs/s
+20:53:43 INFO graphtoken.training |   fold 4 epoch 1  batch   500/938  loss 0.2726  53 graphs/s
+20:54:15 INFO graphtoken.training |   fold 4 epoch 1  batch   550/938  loss 0.2570  53 graphs/s
+20:54:46 INFO graphtoken.training |   fold 4 epoch 1  batch   600/938  loss 0.2535  53 graphs/s
+20:55:17 INFO graphtoken.training |   fold 4 epoch 1  batch   650/938  loss 0.2424  53 graphs/s
+20:55:49 INFO graphtoken.training |   fold 4 epoch 1  batch   700/938  loss 0.2310  52 graphs/s
+20:56:20 INFO graphtoken.training |   fold 4 epoch 1  batch   750/938  loss 0.2222  52 graphs/s
+20:56:51 INFO graphtoken.training |   fold 4 epoch 1  batch   800/938  loss 0.2115  52 graphs/s
+20:57:22 INFO graphtoken.training |   fold 4 epoch 1  batch   850/938  loss 0.2019  52 graphs/s
+20:57:53 INFO graphtoken.training |   fold 4 epoch 1  batch   900/938  loss 0.1931  52 graphs/s
+20:58:53 INFO graphtoken.training | fold 4 epoch 1  loss 0.1876  val(sub) roc_auc 0.8435  pr_auc(weighted) 0.4424  label mass 0.160
+20:59:26 INFO graphtoken.training |   fold 4 epoch 2  batch    50/938  loss 0.0506  50 graphs/s
+20:59:58 INFO graphtoken.training |   fold 4 epoch 2  batch   100/938  loss 0.0400  50 graphs/s
+21:00:29 INFO graphtoken.training |   fold 4 epoch 2  batch   150/938  loss 0.0384  51 graphs/s
+21:01:00 INFO graphtoken.training |   fold 4 epoch 2  batch   200/938  loss 0.0350  51 graphs/s
+21:01:32 INFO graphtoken.training |   fold 4 epoch 2  batch   250/938  loss 0.0360  51 graphs/s
+21:02:03 INFO graphtoken.training |   fold 4 epoch 2  batch   300/938  loss 0.0344  51 graphs/s
+21:02:34 INFO graphtoken.training |   fold 4 epoch 2  batch   350/938  loss 0.0342  51 graphs/s
+21:03:05 INFO graphtoken.training |   fold 4 epoch 2  batch   400/938  loss 0.0319  51 graphs/s
+21:03:36 INFO graphtoken.training |   fold 4 epoch 2  batch   450/938  loss 0.0293  51 graphs/s
+21:04:07 INFO graphtoken.training |   fold 4 epoch 2  batch   500/938  loss 0.0286  51 graphs/s
+21:04:38 INFO graphtoken.training |   fold 4 epoch 2  batch   550/938  loss 0.0266  51 graphs/s
+21:05:10 INFO graphtoken.training |   fold 4 epoch 2  batch   600/938  loss 0.0247  51 graphs/s
+21:05:41 INFO graphtoken.training |   fold 4 epoch 2  batch   650/938  loss 0.0231  51 graphs/s
+21:06:13 INFO graphtoken.training |   fold 4 epoch 2  batch   700/938  loss 0.0225  51 graphs/s
+21:06:44 INFO graphtoken.training |   fold 4 epoch 2  batch   750/938  loss 0.0215  51 graphs/s
+21:07:15 INFO graphtoken.training |   fold 4 epoch 2  batch   800/938  loss 0.0205  51 graphs/s
+21:07:46 INFO graphtoken.training |   fold 4 epoch 2  batch   850/938  loss 0.0197  51 graphs/s
+21:08:18 INFO graphtoken.training |   fold 4 epoch 2  batch   900/938  loss 0.0188  51 graphs/s
+21:09:16 INFO graphtoken.training | fold 4 epoch 2  loss 0.0181  val(sub) roc_auc 0.9743  pr_auc(weighted) 0.6021  label mass 0.715
+
+==================== 8 Evaluate: out-of-fold metrics + GTEval ====================
+21:09:31 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+21:09:31 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+21:09:32 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+21:09:32 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 338/338 [00:00<00:00, 8007.88it/s]
+21:09:32 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+21:09:32 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%22dfc11073787daf1b0f9c0f1499487ab5f4c93738%22 "HTTP/1.1 200 OK"
+21:09:34 INFO evaluate | fold 0 (/home/hack/Desktop/raptorx/projects/ATO/gnn2/graphToken/models/fold0/last, epoch 2): scoring val 20015, test 399270, gteval 10028 x 7 variants
+21:11:54 INFO evaluate |   fold 0 val    original           20015 scored
+21:57:43 INFO evaluate |   fold 0 test   original           399270 scored
+21:59:05 INFO evaluate |   fold 0 gteval rephrase           10028 scored
+22:00:20 INFO evaluate |   fold 0 gteval relabel            10028 scored
+22:01:38 INFO evaluate |   fold 0 gteval reverse            10028 scored
+22:02:43 INFO evaluate |   fold 0 gteval random             10028 scored
+22:03:52 INFO evaluate |   fold 0 gteval no_structure       10028 scored
+22:05:04 INFO evaluate |   fold 0 gteval no_feature_tokens  10028 scored
+22:06:14 INFO evaluate |   fold 0 gteval no_graph_tokens    10028 scored
+22:06:15 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+22:06:15 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+22:06:15 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+22:06:15 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 338/338 [00:00<00:00, 8622.96it/s]
+22:06:16 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+22:06:16 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%22dfc11073787daf1b0f9c0f1499487ab5f4c93738%22 "HTTP/1.1 200 OK"
+22:06:17 INFO evaluate | fold 1 (/home/hack/Desktop/raptorx/projects/ATO/gnn2/graphToken/models/fold1/last, epoch 2): scoring val 20013, test 401060, gteval 10028 x 7 variants
+22:08:38 INFO evaluate |   fold 1 val    original           20013 scored
+22:54:52 INFO evaluate |   fold 1 test   original           401060 scored
+22:56:15 INFO evaluate |   fold 1 gteval rephrase           10028 scored
+22:57:29 INFO evaluate |   fold 1 gteval relabel            10028 scored
+22:58:47 INFO evaluate |   fold 1 gteval reverse            10028 scored
+22:59:51 INFO evaluate |   fold 1 gteval random             10028 scored
+23:01:03 INFO evaluate |   fold 1 gteval no_structure       10028 scored
+23:02:15 INFO evaluate |   fold 1 gteval no_feature_tokens  10028 scored
+23:03:27 INFO evaluate |   fold 1 gteval no_graph_tokens    10028 scored
+23:03:28 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+23:03:28 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+23:03:28 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+23:03:28 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 338/338 [00:00<00:00, 12479.20it/s]
+23:03:29 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+23:03:29 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%22dfc11073787daf1b0f9c0f1499487ab5f4c93738%22 "HTTP/1.1 200 OK"
+23:03:30 INFO evaluate | fold 2 (/home/hack/Desktop/raptorx/projects/ATO/gnn2/graphToken/models/fold2/last, epoch 2): scoring val 20009, test 400220, gteval 10029 x 7 variants
+23:05:49 INFO evaluate |   fold 2 val    original           20009 scored
+23:51:41 INFO evaluate |   fold 2 test   original           400220 scored
+23:53:02 INFO evaluate |   fold 2 gteval rephrase           10029 scored
+23:54:15 INFO evaluate |   fold 2 gteval relabel            10029 scored
+23:55:31 INFO evaluate |   fold 2 gteval reverse            10029 scored
+23:56:35 INFO evaluate |   fold 2 gteval random             10029 scored
+23:57:46 INFO evaluate |   fold 2 gteval no_structure       10029 scored
+23:58:56 INFO evaluate |   fold 2 gteval no_feature_tokens  10029 scored
+00:00:07 INFO evaluate |   fold 2 gteval no_graph_tokens    10029 scored
+00:00:08 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+00:00:08 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+00:00:08 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+00:00:08 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 338/338 [00:00<00:00, 9722.75it/s]
+00:00:08 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+00:00:08 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%22dfc11073787daf1b0f9c0f1499487ab5f4c93738%22 "HTTP/1.1 200 OK"
+00:00:10 INFO evaluate | fold 3 (/home/hack/Desktop/raptorx/projects/ATO/gnn2/graphToken/models/fold3/last, epoch 2): scoring val 20011, test 399618, gteval 10028 x 7 variants
+00:02:29 INFO evaluate |   fold 3 val    original           20011 scored
+00:47:57 INFO evaluate |   fold 3 test   original           399618 scored
+00:49:19 INFO evaluate |   fold 3 gteval rephrase           10028 scored
+00:50:33 INFO evaluate |   fold 3 gteval relabel            10028 scored
+00:51:50 INFO evaluate |   fold 3 gteval reverse            10028 scored
+00:52:53 INFO evaluate |   fold 3 gteval random             10028 scored
+00:54:03 INFO evaluate |   fold 3 gteval no_structure       10028 scored
+00:55:15 INFO evaluate |   fold 3 gteval no_feature_tokens  10028 scored
+00:56:25 INFO evaluate |   fold 3 gteval no_graph_tokens    10028 scored
+00:56:27 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+00:56:27 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+00:56:27 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+00:56:27 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fconfig.json=&etag=%22f81ead14ab072d65a07817f83a3ee0e5a1890d10%22 "HTTP/1.1 200 OK"
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 338/338 [00:00<00:00, 10337.20it/s]
+00:56:27 INFO httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+00:56:27 INFO httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json?%2FQwen%2FQwen2.5-1.5B-Instruct%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%22dfc11073787daf1b0f9c0f1499487ab5f4c93738%22 "HTTP/1.1 200 OK"
+00:56:29 INFO evaluate | fold 4 (/home/hack/Desktop/raptorx/projects/ATO/gnn2/graphToken/models/fold4/last, epoch 2): scoring val 20012, test 399949, gteval 10027 x 7 variants
+00:58:47 INFO evaluate |   fold 4 val    original           20012 scored
+01:44:20 INFO evaluate |   fold 4 test   original           399949 scored
+01:45:43 INFO evaluate |   fold 4 gteval rephrase           10027 scored
+01:46:56 INFO evaluate |   fold 4 gteval relabel            10027 scored
+01:48:12 INFO evaluate |   fold 4 gteval reverse            10027 scored
+01:49:16 INFO evaluate |   fold 4 gteval random             10027 scored
+01:50:26 INFO evaluate |   fold 4 gteval no_structure       10027 scored
+01:51:35 INFO evaluate |   fold 4 gteval no_feature_tokens  10027 scored
+01:52:47 INFO evaluate |   fold 4 gteval no_graph_tokens    10027 scored
+01:52:54 INFO evaluate | out-of-fold test (5 folds; benign logins weighted to the full population)
+shape: (1, 12)
+┌────────┬─────────┬────────────────┬────────┬────────────────┬────────┬──────────────────┬───────────────────┬────────────┬─────────────┬───────────────┬───────────────────┐
+│ model  ┆ roc_auc ┆ roc_auc_95ci   ┆ pr_auc ┆ pr_auc_95ci    ┆ eer    ┆ recall@fpr_0.001 ┆ recall@fpr_0.0001 ┆ f1@best_f1 ┆ mcc@best_f1 ┆ recall@youden ┆ alerts/10k@youden │
+│ ---    ┆ ---     ┆ ---            ┆ ---    ┆ ---            ┆ ---    ┆ ---              ┆ ---               ┆ ---        ┆ ---         ┆ ---           ┆ ---               │
+│ str    ┆ f64     ┆ str            ┆ f64    ┆ str            ┆ f64    ┆ f64              ┆ f64               ┆ f64        ┆ f64         ┆ f64           ┆ f64               │
+╞════════╪═════════╪════════════════╪════════╪════════════════╪════════╪══════════════════╪═══════════════════╪════════════╪═════════════╪═══════════════╪═══════════════════╡
+│ gtoken ┆ 0.9656  ┆ [0.945, 0.983] ┆ 0.1017 ┆ [0.075, 0.137] ┆ 0.0858 ┆ 0.8143           ┆ 0.6857            ┆ 0.4548     ┆ 0.4732      ┆ 0.8357        ┆ 353.3343          │
+└────────┴─────────┴────────────────┴────────┴────────────────┴────────┴──────────────────┴───────────────────┴────────────┴─────────────┴───────────────┴───────────────────┘
+01:52:54 INFO evaluate | gtoken @youden     thr~0.6835  prec 0.0017  rec 0.8357  f1 0.0033  mcc 0.0363  tp 117 fp 70554 fn 23
+01:52:54 INFO evaluate | gtoken @best_f1    thr~0.9969  prec 0.3563  rec 0.6286  f1 0.4548  mcc 0.4732  tp 88 fp 159 fn 52
+01:52:54 INFO evaluate | gtoken @fpr_0.001  thr~0.9298  prec 0.0507  rec 0.8143  f1 0.0955  mcc 0.2030  tp 114 fp 2134 fn 26
+01:52:54 INFO evaluate | gtoken @fpr_0.0001 thr~0.9943  prec 0.2034  rec 0.6857  f1 0.3137  mcc 0.3734  tp 96 fp 376 fn 44
+01:52:54 INFO evaluate | gtoken risk bands:
+shape: (4, 4)
+┌──────────────┬─────────┬───────┬──────────┐
+│ band         ┆ n       ┆ n_ato ┆ n_benign │
+│ ---          ┆ ---     ┆ ---   ┆ ---      │
+│ str          ┆ i64     ┆ i64   ┆ i64      │
+╞══════════════╪═════════╪═══════╪══════════╡
+│ [0.00, 0.30) ┆ 1770166 ┆ 11    ┆ 1770155  │
+│ [0.30, 0.50) ┆ 152250  ┆ 4     ┆ 152246   │
+│ [0.50, 0.70) ┆ 54676   ┆ 3     ┆ 54673    │
+│ [0.70, 1.00] ┆ 23025   ┆ 122   ┆ 22903    │
+└──────────────┴─────────┴───────┴──────────┘
+01:52:54 INFO evaluate | gtoken ATO by scenario:
+shape: (2, 6)
+┌──────────┬───────┬──────────────────┬─────────────────────┬──────────────────────┬─────────┐
+│ scenario ┆ n_ato ┆ recall_at_youden ┆ recall_at_fpr_0.001 ┆ recall_at_fpr_0.0001 ┆ roc_auc │
+│ ---      ┆ ---   ┆ ---              ┆ ---                 ┆ ---                  ┆ ---     │
+│ str      ┆ i64   ┆ f64              ┆ f64                 ┆ f64                  ┆ f64     │
+╞══════════╪═══════╪══════════════════╪═════════════════════╪══════════════════════╪═════════╡
+│ dormant  ┆ 41    ┆ 0.8537           ┆ 0.8293              ┆ 0.6585               ┆ 0.9601  │
+│ mid_end  ┆ 99    ┆ 0.8283           ┆ 0.8081              ┆ 0.6970               ┆ 0.9678  │
+└──────────┴───────┴──────────────────┴─────────────────────┴──────────────────────┴─────────┘
+01:52:54 INFO evaluate | GTEval (graph-token understanding, test subsample):
+shape: (8, 9)
+┌───────────────────┬─────────────┬──────────┬─────────┬────────┬───────────┬───────────┬────────────┬───────────────┐
+│ variant           ┆ probe       ┆ n_scored ┆ roc_auc ┆ pr_auc ┆ agreement ┆ rank_corr ┆ label_mass ┆ delta_roc_auc │
+│ ---               ┆ ---         ┆ ---      ┆ ---     ┆ ---    ┆ ---       ┆ ---       ┆ ---        ┆ ---           │
+│ str               ┆ str         ┆ i64      ┆ f64     ┆ f64    ┆ f64       ┆ f64       ┆ f64        ┆ f64           │
+╞═══════════════════╪═════════════╪══════════╪═════════╪════════╪═══════════╪═══════════╪════════════╪═══════════════╡
+│ original          ┆ instruction ┆ 50140    ┆ 0.9655  ┆ 0.1276 ┆ 1.0000    ┆ 1.0000    ┆ 0.9308     ┆ 0.0000        │
+│ rephrase          ┆ instruction ┆ 50140    ┆ 0.9625  ┆ 0.1231 ┆ 0.9930    ┆ 0.9477    ┆ 0.9371     ┆ -0.0030       │
+│ relabel           ┆ instruction ┆ 50140    ┆ 0.9398  ┆ 0.0917 ┆ 0.9130    ┆ 0.4814    ┆ 0.9649     ┆ -0.0257       │
+│ reverse           ┆ instruction ┆ 50140    ┆ 0.9390  ┆ 0.0798 ┆ 0.7015    ┆ 0.1422    ┆ 0.9830     ┆ -0.0265       │
+│ random            ┆ instruction ┆ 50140    ┆ 0.7904  ┆ 0.0631 ┆ 0.4559    ┆ 0.2620    ┆ 0.0082     ┆ -0.1751       │
+│ no_structure      ┆ structure   ┆ 50140    ┆ 0.9197  ┆ 0.0330 ┆ 0.8029    ┆ 0.3118    ┆ 0.7843     ┆ -0.0458       │
+│ no_feature_tokens ┆ structure   ┆ 50140    ┆ 0.5935  ┆ 0.0009 ┆ 0.6325    ┆ 0.2264    ┆ 0.7869     ┆ -0.3720       │
+│ no_graph_tokens   ┆ structure   ┆ 50140    ┆ 0.8038  ┆ 0.0062 ┆ 0.4236    ┆ -0.0139   ┆ 0.8216     ┆ -0.1617       │
+└───────────────────┴─────────────┴──────────┴─────────┴────────┴───────────┴───────────┴────────────┴───────────────┘
+01:52:54 INFO evaluate | metrics -> /home/hack/Desktop/raptorx/projects/ATO/gnn2/graphToken/models/metrics.json
+
+==================== done: metrics in models/metrics.json ====================

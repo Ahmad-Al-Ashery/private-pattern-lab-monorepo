@@ -1,0 +1,86 @@
+# The only .gitignore in the monorepo. Code is tracked; data, models and secrets are not.
+
+# ---- Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+dist/
+.coverage
+.coverage.*
+htmlcov/
+
+# ---- secrets: env/<app>.env is real, env/<app>.env.example is tracked
+.env
+.env.*
+env/*.env
+!env/*.env.example
+
+# ---- editors, OS, assistants
+.vscode/
+.idea/
+.claude/
+.codex/
+CLAUDE.md
+AGENTS.md
+*.swp
+*~
+.DS_Store
+
+# ---- data, caches, logs (regenerable or too large for git)
+*.parquet
+*.parquet.tmp
+*.csv
+*.jsonl
+*.npy
+*.npz
+*.pkl
+*.zip
+*.log
+**/cache/
+**/logs/
+apps/BuildingDataSet/INPUT/*
+apps/BuildingDataSet/OUTPUT/*
+!apps/BuildingDataSet/INPUT/.gitkeep
+!apps/BuildingDataSet/OUTPUT/.gitkeep
+apps/BuildingDataSet/merge_pipeline/data/
+apps/BuildingDataSet/PhantomLedger/postgres/data/
+apps/BuildingDataSet/PhantomLedger/out_bank_data/
+apps/training/*/ETL/data/
+apps/training/*/GraphToken/data/*
+!apps/training/*/GraphToken/data/README.md
+apps/training/Mule/data_csv/
+apps/training/ATO/data/*
+!apps/training/ATO/data/.gitkeep
+apps/training/AML/scratch/
+apps/inference/mule/ETL/
+apps/inference/mule/GraphToken/data/
+apps/benchmark/*/results/**/*.parquet
+apps/benchmark/*/results/**/*.pt
+
+# ---- model weights (Hugging Face Hub holds the released ones)
+*.pt
+*.pth
+*.gguf
+*.safetensors
+*.ckpt
+**/models/*
+!**/models/.gitkeep
+!apps/inference/sequence/sepagen_model.pt
+
+# PhantomLedger keeps one small input CSV in git
+!apps/BuildingDataSet/PhantomLedger/data/geo/us_cities.csv
+
+# ---- C++ build trees (PhantomLedger, faker-cxx _deps)
+build/
+cmake-build-*/
+CMakeUserPresets.json
+compile_commands.json
+
+# ---- third-party checkouts fetched by scripts
+apps/inference/llama.cpp/

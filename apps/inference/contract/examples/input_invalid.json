@@ -1,0 +1,8 @@
+{
+  "entity_id": "",
+  "entity_type": "user",
+  "confidence_score": 1.4,
+  "features": [],
+  "graph_evidence": [{"weight": 0.6}],
+  "active_triggers": "mule_fan_in"
+}

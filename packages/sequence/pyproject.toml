@@ -1,0 +1,18 @@
+[project]
+name = "patternlab-sequence"
+version = "1.0.0"
+description = "SEPAGen next-payment transformer and its scoring helpers."
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.1",
+    "numpy",
+    "pandas",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Namespace package: no patternlab/__init__.py and no patternlab/<domain>/__init__.py.
+[tool.hatch.build.targets.wheel]
+packages = ["src/patternlab"]

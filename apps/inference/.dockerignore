@@ -1,0 +1,12 @@
+.venv
+**/.git
+**/__pycache__
+**/.env
+*.pkl
+llama.cpp
+intent/inference/models
+intent/GraphToken/models
+mule/GraphToken/models
+mule/GraphToken/data
+mule/ETL
+ato/inference/models

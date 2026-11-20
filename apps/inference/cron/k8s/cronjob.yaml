@@ -1,0 +1,116 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: aml-inference
+spec:
+  schedule: "0 */12 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: inference
+              image: aml-inference:latest
+              imagePullPolicy: IfNotPresent
+              command: ["/app/cron/run.sh"]
+              env:
+                - name: CLICKHOUSE_HOST
+                  value: chi-clickhouse-cluster-clickhouse-0-0.clickhouse.svc.cluster.local
+                - name: CLICKHOUSE_PORT
+                  value: "8123"
+                - name: CLICKHOUSE_USER
+                  value: default
+                - name: CLICKHOUSE_DATABASE
+                  value: default
+                - name: CLICKHOUSE_LOGIN_TABLE
+                  value: logins
+                - name: CLICKHOUSE_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: clickhouse-credentials
+                      key: password
+                - name: POSTGRES_HOST
+                  value: postgres-rw.postgres.svc.cluster.local
+                - name: POSTGRES_PORT
+                  value: "5432"
+                - name: POSTGRES_DATABASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-app
+                      key: dbname
+                - name: POSTGRES_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-app
+                      key: username
+                - name: POSTGRES_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-app
+                      key: password
+                - name: INFERENCE_BATCH_SIZE
+                  value: "1000"
+                - name: INFERENCE_HISTORY_DAYS
+                  value: "90"
+                - name: INFERENCE_SCHEMA
+                  value: /app/cron/schema.sql
+                - name: ATO_SCHEMA
+                  value: /app/cron/schema.sql
+                - name: ATO_BATCH_SIZE
+                  value: "1000"
+                - name: ATO_MODEL_DIR
+                  value: ato/inference/models/ato-graphtoken
+                - name: HF_HOME
+                  value: ato/inference/models/hf
+                - name: ATO_DTYPE
+                  value: float32
+                - name: ATO_THRESHOLD
+                  value: "0.93"
+                - name: LLAMA_HF_REPO
+                  value: AhmadAlAshery/graphToken
+                - name: HF_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: huggingface
+                      key: token
+                - name: LLAMA_MODEL
+                  value: intent/inference/models/qwen2.5-1.5b-f16.gguf
+                - name: LLAMA_LORA
+                  value: intent/inference/models/graphToken-lora-f16.gguf
+                - name: LLAMA_LORA_ID
+                  value: "0"
+                - name: MULE_LORA
+                  value: mule/GraphToken/models/graphToken-lora-mule-f16.gguf
+                - name: MULE_LORA_ID
+                  value: "1"
+                - name: LLAMA_HOST
+                  value: "127.0.0.1"
+                - name: LLAMA_PORT
+                  value: "8080"
+                - name: SEQUENCE_MODEL
+                  value: sequence/sepagen_model.pt
+                - name: SEQUENCE_TOKENISER
+                  value: sequence/data/tokeniser.json
+              volumeMounts:
+                - name: models
+                  mountPath: /app/intent/inference/models
+                # ATO bundle + the base Qwen cache, on the same claim
+                - name: models
+                  mountPath: /app/ato/inference/models
+                  subPath: ato
+              resources:
+                requests:
+                  cpu: "2"
+                  memory: 8Gi
+                limits:
+                  cpu: "4"
+                  memory: 16Gi
+          volumes:
+            - name: models
+              persistentVolumeClaim:
+                claimName: inference-models

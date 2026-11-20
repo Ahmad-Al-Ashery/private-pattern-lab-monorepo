@@ -1,0 +1,307 @@
+2026-11-15 19:33:37,492 AML targets: {'train': (401945, 1945), 'val': (200599, 599), 'test': (200964, 964)}
+2026-11-15 19:33:44,512 AML graph: 329870 nodes, 17453854 directed edges (both ways)
+2026-11-15 19:33:55,621 train AML-sage epoch 1 loss 0.0268 val PR-AUC 0.7700 (11s)
+2026-11-15 19:34:06,134 train AML-sage epoch 2 loss 0.0044 val PR-AUC 0.7887 (11s)
+2026-11-15 19:34:16,665 train AML-sage epoch 3 loss 0.0023 val PR-AUC 0.8166 (11s)
+2026-11-15 19:34:27,147 train AML-sage epoch 4 loss 0.0021 val PR-AUC 0.8132 (10s)
+2026-11-15 19:34:37,490 train AML-sage epoch 5 loss 0.0017 val PR-AUC 0.8073 (10s)
+2026-11-15 19:34:47,918 train AML-sage epoch 6 loss 0.0011 val PR-AUC 0.8598 (10s)
+2026-11-15 19:34:58,283 train AML-sage epoch 7 loss 0.0009 val PR-AUC 0.8366 (10s)
+2026-11-15 19:35:08,136 train AML-sage epoch 8 loss 0.0005 val PR-AUC 0.8449 (10s)
+2026-11-15 19:35:18,053 train AML-sage epoch 9 loss 0.0004 val PR-AUC 0.8450 (10s)
+2026-11-15 19:35:44,440 train AML-gat epoch 1 loss 0.0285 val PR-AUC 0.7327 (14s)
+2026-11-15 19:35:59,322 train AML-gat epoch 2 loss 0.0047 val PR-AUC 0.7772 (15s)
+2026-11-15 19:36:13,758 train AML-gat epoch 3 loss 0.0024 val PR-AUC 0.8339 (14s)
+2026-11-15 19:36:28,105 train AML-gat epoch 4 loss 0.0018 val PR-AUC 0.8165 (14s)
+2026-11-15 19:36:42,567 train AML-gat epoch 5 loss 0.0010 val PR-AUC 0.8202 (14s)
+2026-11-15 19:36:56,961 train AML-gat epoch 6 loss 0.0008 val PR-AUC 0.8723 (14s)
+2026-11-15 19:37:11,912 train AML-gat epoch 7 loss 0.0007 val PR-AUC 0.8327 (15s)
+2026-11-15 19:37:26,817 train AML-gat epoch 8 loss 0.0007 val PR-AUC 0.8534 (15s)
+2026-11-15 19:37:41,720 train AML-gat epoch 9 loss 0.0005 val PR-AUC 0.8666 (15s)
+/home/hack/miniforge3/lib/python3.13/site-packages/xgboost/core.py:569: UserWarning: [19:38:09] WARNING: /__w/xgboost/xgboost/src/common/error_msg.cc:62: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
+Potential solutions:
+- Use a data structure that matches the device ordinal in the booster.
+- Set the device for booster before call to inplace_predict.
+
+This warning will only be shown once.
+
+  return func(**kwargs)
+2026-11-15 19:38:10,480 AML isomorphism layer on 4,208 gated txns (of 803,508 scored)
+2026-11-15 19:38:26,316 isomorphism isomorphism layer: 4,208 items in 16s
+2026-11-15 19:38:26,660 AML sage test {'pr_auc': 0.9671, 'roc_auc': 0.9997, 'best_f1': 0.9281, 'recall@0.1%': 0.9907, 'precision@0.1%': 0.1081, 'recall@0.5%': 0.9969, 'precision@0.5%': 0.0217, 'recall@1%': 0.9979, 'precision@1%': 0.0109, 'precision@val_thr': 1.0, 'recall@val_thr': 0.8174, 'f1@val_thr': 0.8995, 'alerts@val_thr': 788.0}
+2026-11-15 19:38:26,839 AML gat test {'pr_auc': 0.9707, 'roc_auc': 0.9997, 'best_f1': 0.9309, 'recall@0.1%': 0.9959, 'precision@0.1%': 0.1086, 'recall@0.5%': 0.9979, 'precision@0.5%': 0.0217, 'recall@1%': 0.9979, 'precision@1%': 0.0109, 'precision@val_thr': 1.0, 'recall@val_thr': 0.8039, 'f1@val_thr': 0.8913, 'alerts@val_thr': 775.0}
+2026-11-15 19:38:27,021 AML xgboost (no graph) test {'pr_auc': 0.9388, 'roc_auc': 1.0, 'best_f1': 0.8597, 'recall@0.1%': 1.0, 'precision@0.1%': 0.109, 'recall@0.5%': 1.0, 'precision@0.5%': 0.0218, 'recall@1%': 1.0, 'precision@1%': 0.0109, 'precision@val_thr': 1.0, 'recall@val_thr': 0.6546, 'f1@val_thr': 0.7912, 'alerts@val_thr': 631.0}
+2026-11-15 19:38:27,201 AML sage + isomorphism test {'pr_auc': 0.9671, 'roc_auc': 0.9997, 'best_f1': 0.9281, 'recall@0.1%': 0.9907, 'precision@0.1%': 0.1081, 'recall@0.5%': 0.9969, 'precision@0.5%': 0.0217, 'recall@1%': 0.9979, 'precision@1%': 0.0109, 'precision@val_thr': 1.0, 'recall@val_thr': 0.8174, 'f1@val_thr': 0.8995, 'alerts@val_thr': 788.0}
+2026-11-15 19:38:27,385 AML gat + isomorphism test {'pr_auc': 0.9868, 'roc_auc': 0.9997, 'best_f1': 0.9723, 'recall@0.1%': 0.9959, 'precision@0.1%': 0.1086, 'recall@0.5%': 0.9979, 'precision@0.5%': 0.0217, 'recall@1%': 0.9979, 'precision@1%': 0.0109, 'precision@val_thr': 1.0, 'recall@val_thr': 0.9004, 'f1@val_thr': 0.9476, 'alerts@val_thr': 868.0}
+2026-11-15 19:38:27,495 AML done in 290s -> /home/hack/Desktop/raptorx/projects/Pattern-lab-mono-repo/benchmark/AML/results
+2026-11-15 19:40:01,820 Mule labelled accounts 318,870, mules 70, folds [(63774, 14), (63774, 14), (63774, 14), (63774, 14), (63774, 14)]
+2026-11-15 19:40:09,026 train Mule-f0-sage epoch 1 loss 0.1430 val PR-AUC 0.0022 (2s)
+2026-11-15 19:40:10,574 train Mule-f0-sage epoch 2 loss 0.0682 val PR-AUC 0.0116 (2s)
+2026-11-15 19:40:12,104 train Mule-f0-sage epoch 3 loss 0.0388 val PR-AUC 0.0751 (2s)
+2026-11-15 19:40:13,700 train Mule-f0-sage epoch 4 loss 0.0209 val PR-AUC 0.0746 (2s)
+2026-11-15 19:40:15,231 train Mule-f0-sage epoch 5 loss 0.0105 val PR-AUC 0.0740 (2s)
+2026-11-15 19:40:16,765 train Mule-f0-sage epoch 6 loss 0.0070 val PR-AUC 0.0167 (2s)
+2026-11-15 19:40:18,294 train Mule-f0-sage epoch 7 loss 0.0044 val PR-AUC 0.0383 (2s)
+2026-11-15 19:40:23,101 train Mule-f0-gat epoch 1 loss 0.1538 val PR-AUC 0.0058 (2s)
+2026-11-15 19:40:25,161 train Mule-f0-gat epoch 2 loss 0.0776 val PR-AUC 0.0124 (2s)
+2026-11-15 19:40:27,225 train Mule-f0-gat epoch 3 loss 0.0373 val PR-AUC 0.0092 (2s)
+2026-11-15 19:40:29,285 train Mule-f0-gat epoch 4 loss 0.0196 val PR-AUC 0.0115 (2s)
+2026-11-15 19:40:31,335 train Mule-f0-gat epoch 5 loss 0.0093 val PR-AUC 0.0736 (2s)
+2026-11-15 19:40:33,402 train Mule-f0-gat epoch 6 loss 0.0098 val PR-AUC 0.0746 (2s)
+2026-11-15 19:40:35,477 train Mule-f0-gat epoch 7 loss 0.0043 val PR-AUC 0.0381 (2s)
+2026-11-15 19:40:37,535 train Mule-f0-gat epoch 8 loss 0.0049 val PR-AUC 0.0733 (2s)
+2026-11-15 19:40:39,591 train Mule-f0-gat epoch 9 loss 0.0046 val PR-AUC 0.0733 (2s)
+2026-11-15 19:40:41,649 train Mule-f0-gat epoch 10 loss 0.0030 val PR-AUC 0.0783 (2s)
+2026-11-15 19:40:43,735 train Mule-f0-gat epoch 11 loss 0.0018 val PR-AUC 0.0790 (2s)
+2026-11-15 19:40:45,809 train Mule-f0-gat epoch 12 loss 0.0022 val PR-AUC 0.0742 (2s)
+2026-11-15 19:40:47,931 train Mule-f0-gat epoch 13 loss 0.0014 val PR-AUC 0.0739 (2s)
+2026-11-15 19:40:49,994 train Mule-f0-gat epoch 14 loss 0.0019 val PR-AUC 0.0734 (2s)
+2026-11-15 19:40:52,049 train Mule-f0-gat epoch 15 loss 0.0011 val PR-AUC 0.0737 (2s)
+/home/hack/miniforge3/lib/python3.13/site-packages/xgboost/core.py:569: UserWarning: [19:40:56] WARNING: /__w/xgboost/xgboost/src/common/error_msg.cc:62: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
+Potential solutions:
+- Use a data structure that matches the device ordinal in the booster.
+- Set the device for booster before call to inplace_predict.
+
+This warning will only be shown once.
+
+  return func(**kwargs)
+2026-11-15 19:41:44,354 isomorphism isomorphism layer: 11,397 items in 48s
+2026-11-15 19:42:07,794 isomorphism isomorphism layer: 5,571 items in 23s
+2026-11-15 19:42:07,954 Mule fold 0 sage PR-AUC 0.0072 ROC-AUC 0.9261
+2026-11-15 19:42:08,016 Mule fold 0 gat PR-AUC 0.0080 ROC-AUC 0.9062
+2026-11-15 19:42:08,077 Mule fold 0 sage + isomorphism PR-AUC 0.0072 ROC-AUC 0.9261
+2026-11-15 19:42:08,138 Mule fold 0 gat + isomorphism PR-AUC 0.0080 ROC-AUC 0.9062
+2026-11-15 19:42:08,183 Mule fold 0 xgboost (no graph) PR-AUC 0.0132 ROC-AUC 0.9659
+2026-11-15 19:42:09,762 train Mule-f1-sage epoch 1 loss 0.1385 val PR-AUC 0.0015 (2s)
+2026-11-15 19:42:11,303 train Mule-f1-sage epoch 2 loss 0.0627 val PR-AUC 0.0044 (2s)
+2026-11-15 19:42:12,846 train Mule-f1-sage epoch 3 loss 0.0243 val PR-AUC 0.0061 (2s)
+2026-11-15 19:42:14,427 train Mule-f1-sage epoch 4 loss 0.0128 val PR-AUC 0.0045 (2s)
+2026-11-15 19:42:15,961 train Mule-f1-sage epoch 5 loss 0.0058 val PR-AUC 0.0076 (2s)
+2026-11-15 19:42:17,495 train Mule-f1-sage epoch 6 loss 0.0039 val PR-AUC 0.0121 (2s)
+2026-11-15 19:42:19,031 train Mule-f1-sage epoch 7 loss 0.0056 val PR-AUC 0.0054 (2s)
+2026-11-15 19:42:20,594 train Mule-f1-sage epoch 8 loss 0.0023 val PR-AUC 0.0041 (2s)
+2026-11-15 19:42:22,123 train Mule-f1-sage epoch 9 loss 0.0028 val PR-AUC 0.0044 (2s)
+2026-11-15 19:42:23,667 train Mule-f1-sage epoch 10 loss 0.0016 val PR-AUC 0.0080 (2s)
+2026-11-15 19:42:28,454 train Mule-f1-gat epoch 1 loss 0.1454 val PR-AUC 0.0014 (2s)
+2026-11-15 19:42:30,535 train Mule-f1-gat epoch 2 loss 0.0704 val PR-AUC 0.0028 (2s)
+2026-11-15 19:42:32,607 train Mule-f1-gat epoch 3 loss 0.0309 val PR-AUC 0.0058 (2s)
+2026-11-15 19:42:34,682 train Mule-f1-gat epoch 4 loss 0.0126 val PR-AUC 0.0060 (2s)
+2026-11-15 19:42:36,750 train Mule-f1-gat epoch 5 loss 0.0075 val PR-AUC 0.0108 (2s)
+2026-11-15 19:42:38,810 train Mule-f1-gat epoch 6 loss 0.0070 val PR-AUC 0.0064 (2s)
+2026-11-15 19:42:40,884 train Mule-f1-gat epoch 7 loss 0.0038 val PR-AUC 0.0063 (2s)
+2026-11-15 19:42:42,956 train Mule-f1-gat epoch 8 loss 0.0033 val PR-AUC 0.0077 (2s)
+2026-11-15 19:42:45,037 train Mule-f1-gat epoch 9 loss 0.0020 val PR-AUC 0.0105 (2s)
+2026-11-15 19:43:10,248 isomorphism isomorphism layer: 5,108 items in 21s
+2026-11-15 19:43:21,282 isomorphism isomorphism layer: 2,447 items in 11s
+2026-11-15 19:43:21,437 Mule fold 1 sage PR-AUC 0.0160 ROC-AUC 0.9294
+2026-11-15 19:43:21,499 Mule fold 1 gat PR-AUC 0.0734 ROC-AUC 0.9315
+2026-11-15 19:43:21,560 Mule fold 1 sage + isomorphism PR-AUC 0.0160 ROC-AUC 0.9294
+2026-11-15 19:43:21,621 Mule fold 1 gat + isomorphism PR-AUC 0.0734 ROC-AUC 0.9315
+2026-11-15 19:43:21,664 Mule fold 1 xgboost (no graph) PR-AUC 0.0242 ROC-AUC 0.9196
+2026-11-15 19:43:23,234 train Mule-f2-sage epoch 1 loss 0.1496 val PR-AUC 0.0028 (2s)
+2026-11-15 19:43:24,783 train Mule-f2-sage epoch 2 loss 0.0740 val PR-AUC 0.0096 (2s)
+2026-11-15 19:43:26,327 train Mule-f2-sage epoch 3 loss 0.0362 val PR-AUC 0.0098 (2s)
+2026-11-15 19:43:27,871 train Mule-f2-sage epoch 4 loss 0.0182 val PR-AUC 0.0194 (2s)
+2026-11-15 19:43:29,422 train Mule-f2-sage epoch 5 loss 0.0078 val PR-AUC 0.0417 (2s)
+2026-11-15 19:43:30,961 train Mule-f2-sage epoch 6 loss 0.0045 val PR-AUC 0.0302 (2s)
+2026-11-15 19:43:32,503 train Mule-f2-sage epoch 7 loss 0.0032 val PR-AUC 0.0153 (2s)
+2026-11-15 19:43:34,060 train Mule-f2-sage epoch 8 loss 0.0040 val PR-AUC 0.0783 (2s)
+2026-11-15 19:43:35,644 train Mule-f2-sage epoch 9 loss 0.0021 val PR-AUC 0.0625 (2s)
+2026-11-15 19:43:37,210 train Mule-f2-sage epoch 10 loss 0.0023 val PR-AUC 0.0788 (2s)
+2026-11-15 19:43:38,752 train Mule-f2-sage epoch 11 loss 0.0016 val PR-AUC 0.0837 (2s)
+2026-11-15 19:43:40,313 train Mule-f2-sage epoch 12 loss 0.0013 val PR-AUC 0.0763 (2s)
+2026-11-15 19:43:41,868 train Mule-f2-sage epoch 13 loss 0.0010 val PR-AUC 0.0829 (2s)
+2026-11-15 19:43:43,427 train Mule-f2-sage epoch 14 loss 0.0009 val PR-AUC 0.0795 (2s)
+2026-11-15 19:43:45,087 train Mule-f2-sage epoch 15 loss 0.0004 val PR-AUC 0.0814 (2s)
+2026-11-15 19:43:49,858 train Mule-f2-gat epoch 1 loss 0.1460 val PR-AUC 0.0038 (2s)
+2026-11-15 19:43:51,932 train Mule-f2-gat epoch 2 loss 0.0719 val PR-AUC 0.0076 (2s)
+2026-11-15 19:43:54,000 train Mule-f2-gat epoch 3 loss 0.0345 val PR-AUC 0.0209 (2s)
+2026-11-15 19:43:56,068 train Mule-f2-gat epoch 4 loss 0.0142 val PR-AUC 0.0230 (2s)
+2026-11-15 19:43:58,134 train Mule-f2-gat epoch 5 loss 0.0085 val PR-AUC 0.0394 (2s)
+2026-11-15 19:44:00,201 train Mule-f2-gat epoch 6 loss 0.0077 val PR-AUC 0.0106 (2s)
+2026-11-15 19:44:02,263 train Mule-f2-gat epoch 7 loss 0.0074 val PR-AUC 0.0123 (2s)
+2026-11-15 19:44:04,334 train Mule-f2-gat epoch 8 loss 0.0024 val PR-AUC 0.0789 (2s)
+2026-11-15 19:44:06,410 train Mule-f2-gat epoch 9 loss 0.0024 val PR-AUC 0.0305 (2s)
+2026-11-15 19:44:08,473 train Mule-f2-gat epoch 10 loss 0.0025 val PR-AUC 0.0432 (2s)
+2026-11-15 19:44:10,547 train Mule-f2-gat epoch 11 loss 0.0022 val PR-AUC 0.0759 (2s)
+2026-11-15 19:44:12,618 train Mule-f2-gat epoch 12 loss 0.0015 val PR-AUC 0.0288 (2s)
+2026-11-15 19:44:36,339 isomorphism isomorphism layer: 4,471 items in 20s
+2026-11-15 19:44:49,348 isomorphism isomorphism layer: 2,756 items in 13s
+2026-11-15 19:44:49,506 Mule fold 2 sage PR-AUC 0.0041 ROC-AUC 0.9358
+2026-11-15 19:44:49,567 Mule fold 2 gat PR-AUC 0.0027 ROC-AUC 0.9114
+2026-11-15 19:44:49,627 Mule fold 2 sage + isomorphism PR-AUC 0.0038 ROC-AUC 0.9352
+2026-11-15 19:44:49,687 Mule fold 2 gat + isomorphism PR-AUC 0.0027 ROC-AUC 0.9114
+2026-11-15 19:44:49,733 Mule fold 2 xgboost (no graph) PR-AUC 0.0301 ROC-AUC 0.9011
+2026-11-15 19:44:51,320 train Mule-f3-sage epoch 1 loss 0.1512 val PR-AUC 0.0014 (2s)
+2026-11-15 19:44:52,871 train Mule-f3-sage epoch 2 loss 0.0683 val PR-AUC 0.0071 (2s)
+2026-11-15 19:44:54,414 train Mule-f3-sage epoch 3 loss 0.0366 val PR-AUC 0.0826 (2s)
+2026-11-15 19:44:55,958 train Mule-f3-sage epoch 4 loss 0.0214 val PR-AUC 0.0463 (2s)
+2026-11-15 19:44:57,501 train Mule-f3-sage epoch 5 loss 0.0157 val PR-AUC 0.0834 (2s)
+2026-11-15 19:44:59,042 train Mule-f3-sage epoch 6 loss 0.0078 val PR-AUC 0.0807 (2s)
+2026-11-15 19:45:00,583 train Mule-f3-sage epoch 7 loss 0.0045 val PR-AUC 0.0757 (2s)
+2026-11-15 19:45:02,115 train Mule-f3-sage epoch 8 loss 0.0044 val PR-AUC 0.0781 (2s)
+2026-11-15 19:45:03,649 train Mule-f3-sage epoch 9 loss 0.0035 val PR-AUC 0.0780 (2s)
+2026-11-15 19:45:08,417 train Mule-f3-gat epoch 1 loss 0.1431 val PR-AUC 0.0015 (2s)
+2026-11-15 19:45:10,487 train Mule-f3-gat epoch 2 loss 0.0652 val PR-AUC 0.0056 (2s)
+2026-11-15 19:45:12,557 train Mule-f3-gat epoch 3 loss 0.0357 val PR-AUC 0.0402 (2s)
+2026-11-15 19:45:14,655 train Mule-f3-gat epoch 4 loss 0.0181 val PR-AUC 0.0783 (2s)
+2026-11-15 19:45:16,699 train Mule-f3-gat epoch 5 loss 0.0114 val PR-AUC 0.0859 (2s)
+2026-11-15 19:45:18,774 train Mule-f3-gat epoch 6 loss 0.0077 val PR-AUC 0.0785 (2s)
+2026-11-15 19:45:20,846 train Mule-f3-gat epoch 7 loss 0.0065 val PR-AUC 0.0818 (2s)
+2026-11-15 19:45:22,914 train Mule-f3-gat epoch 8 loss 0.0041 val PR-AUC 0.0834 (2s)
+2026-11-15 19:45:24,983 train Mule-f3-gat epoch 9 loss 0.0063 val PR-AUC 0.0448 (2s)
+2026-11-15 19:45:42,510 isomorphism isomorphism layer: 2,924 items in 13s
+2026-11-15 19:45:50,291 isomorphism isomorphism layer: 1,571 items in 8s
+2026-11-15 19:45:50,447 Mule fold 3 sage PR-AUC 0.0398 ROC-AUC 0.9488
+2026-11-15 19:45:50,507 Mule fold 3 gat PR-AUC 0.0177 ROC-AUC 0.9371
+2026-11-15 19:45:50,568 Mule fold 3 sage + isomorphism PR-AUC 0.0398 ROC-AUC 0.9488
+2026-11-15 19:45:50,629 Mule fold 3 gat + isomorphism PR-AUC 0.0177 ROC-AUC 0.9371
+2026-11-15 19:45:50,689 Mule fold 3 xgboost (no graph) PR-AUC 0.1260 ROC-AUC 0.9659
+2026-11-15 19:45:52,273 train Mule-f4-sage epoch 1 loss 0.1497 val PR-AUC 0.0017 (2s)
+2026-11-15 19:45:53,824 train Mule-f4-sage epoch 2 loss 0.0846 val PR-AUC 0.0027 (2s)
+2026-11-15 19:45:55,374 train Mule-f4-sage epoch 3 loss 0.0493 val PR-AUC 0.0097 (2s)
+2026-11-15 19:45:56,930 train Mule-f4-sage epoch 4 loss 0.0249 val PR-AUC 0.0281 (2s)
+2026-11-15 19:45:58,476 train Mule-f4-sage epoch 5 loss 0.0144 val PR-AUC 0.0035 (2s)
+2026-11-15 19:46:00,039 train Mule-f4-sage epoch 6 loss 0.0087 val PR-AUC 0.0032 (2s)
+2026-11-15 19:46:01,591 train Mule-f4-sage epoch 7 loss 0.0067 val PR-AUC 0.0063 (2s)
+2026-11-15 19:46:03,031 train Mule-f4-sage epoch 8 loss 0.0051 val PR-AUC 0.0063 (1s)
+2026-11-15 19:46:07,742 train Mule-f4-gat epoch 1 loss 0.1536 val PR-AUC 0.0016 (2s)
+2026-11-15 19:46:09,829 train Mule-f4-gat epoch 2 loss 0.0798 val PR-AUC 0.0038 (2s)
+2026-11-15 19:46:11,913 train Mule-f4-gat epoch 3 loss 0.0454 val PR-AUC 0.0084 (2s)
+2026-11-15 19:46:14,009 train Mule-f4-gat epoch 4 loss 0.0237 val PR-AUC 0.0053 (2s)
+2026-11-15 19:46:16,094 train Mule-f4-gat epoch 5 loss 0.0145 val PR-AUC 0.0054 (2s)
+2026-11-15 19:46:18,169 train Mule-f4-gat epoch 6 loss 0.0128 val PR-AUC 0.0032 (2s)
+2026-11-15 19:46:20,245 train Mule-f4-gat epoch 7 loss 0.0055 val PR-AUC 0.0031 (2s)
+2026-11-15 19:46:29,415 isomorphism isomorphism layer: 908 items in 5s
+2026-11-15 19:46:33,852 isomorphism isomorphism layer: 653 items in 4s
+2026-11-15 19:46:34,064 Mule fold 4 sage PR-AUC 0.0819 ROC-AUC 0.9228
+2026-11-15 19:46:34,124 Mule fold 4 gat PR-AUC 0.0800 ROC-AUC 0.9300
+2026-11-15 19:46:34,185 Mule fold 4 sage + isomorphism PR-AUC 0.0819 ROC-AUC 0.9228
+2026-11-15 19:46:34,246 Mule fold 4 gat + isomorphism PR-AUC 0.0800 ROC-AUC 0.9300
+2026-11-15 19:46:34,291 Mule fold 4 xgboost (no graph) PR-AUC 0.0988 ROC-AUC 0.9619
+2026-11-15 19:46:34,552 Mule OOF sage {'pr_auc': 0.0241, 'roc_auc': 0.9163, 'best_f1': 0.0659, 'recall@0.1%': 0.0857, 'precision@0.1%': 0.0189, 'recall@0.5%': 0.1429, 'precision@0.5%': 0.0063, 'recall@1%': 0.2, 'precision@1%': 0.0044, 'precision@val_thr': 0.0476, 'recall@val_thr': 0.0143, 'f1@val_thr': 0.022, 'alerts@val_thr': 21.0, 'fold_pr_auc_mean': 0.0298, 'fold_pr_auc_std': 0.0289}
+2026-11-15 19:46:34,805 Mule OOF gat {'pr_auc': 0.0129, 'roc_auc': 0.8942, 'best_f1': 0.0777, 'recall@0.1%': 0.1, 'precision@0.1%': 0.022, 'recall@0.5%': 0.1286, 'precision@0.5%': 0.0056, 'recall@1%': 0.2, 'precision@1%': 0.0044, 'precision@val_thr': 0.0385, 'recall@val_thr': 0.0286, 'f1@val_thr': 0.0328, 'alerts@val_thr': 52.0, 'fold_pr_auc_mean': 0.0364, 'fold_pr_auc_std': 0.0333}
+2026-11-15 19:46:35,065 Mule OOF sage + isomorphism {'pr_auc': 0.0115, 'roc_auc': 0.9162, 'best_f1': 0.0619, 'recall@0.1%': 0.0857, 'precision@0.1%': 0.0189, 'recall@0.5%': 0.1429, 'precision@0.5%': 0.0063, 'recall@1%': 0.2, 'precision@1%': 0.0044, 'precision@val_thr': 0.0769, 'recall@val_thr': 0.0143, 'f1@val_thr': 0.0241, 'alerts@val_thr': 13.0, 'fold_pr_auc_mean': 0.0298, 'fold_pr_auc_std': 0.029}
+2026-11-15 19:46:35,316 Mule OOF gat + isomorphism {'pr_auc': 0.0129, 'roc_auc': 0.8944, 'best_f1': 0.0777, 'recall@0.1%': 0.1, 'precision@0.1%': 0.022, 'recall@0.5%': 0.1286, 'precision@0.5%': 0.0056, 'recall@1%': 0.1857, 'precision@1%': 0.0041, 'precision@val_thr': 0.0385, 'recall@val_thr': 0.0286, 'f1@val_thr': 0.0328, 'alerts@val_thr': 52.0, 'fold_pr_auc_mean': 0.0364, 'fold_pr_auc_std': 0.0333}
+2026-11-15 19:46:35,512 Mule OOF xgboost (no graph) {'pr_auc': 0.0326, 'roc_auc': 0.7364, 'best_f1': 0.087, 'recall@0.1%': 0.1714, 'precision@0.1%': 0.0377, 'recall@0.5%': 0.3, 'precision@0.5%': 0.0132, 'recall@1%': 0.3714, 'precision@1%': 0.0082, 'precision@val_thr': 0.048, 'recall@val_thr': 0.0857, 'f1@val_thr': 0.0615, 'alerts@val_thr': 125.0, 'fold_pr_auc_mean': 0.0584, 'fold_pr_auc_std': 0.0452}
+2026-11-15 19:46:35,643 Mule done in 482s -> /home/hack/Desktop/raptorx/projects/Pattern-lab-mono-repo/benchmark/Mule/results
+2026-11-15 19:47:06,250 train Seq-AML-gru epoch 1 loss 0.0388 val PR-AUC 0.7631 (11s)
+2026-11-15 19:47:16,835 train Seq-AML-gru epoch 2 loss 0.0068 val PR-AUC 0.7984 (11s)
+2026-11-15 19:47:27,365 train Seq-AML-gru epoch 3 loss 0.0045 val PR-AUC 0.8262 (11s)
+2026-11-15 19:47:38,382 train Seq-AML-gru epoch 4 loss 0.0037 val PR-AUC 0.8282 (11s)
+2026-11-15 19:47:48,955 train Seq-AML-gru epoch 5 loss 0.0029 val PR-AUC 0.8196 (11s)
+2026-11-15 19:48:00,355 train Seq-AML-gru epoch 6 loss 0.0026 val PR-AUC 0.8147 (11s)
+2026-11-15 19:48:11,006 train Seq-AML-gru epoch 7 loss 0.0018 val PR-AUC 0.8252 (11s)
+2026-11-15 19:48:22,267 Seq AML gru test {'pr_auc': 0.9817, 'roc_auc': 0.9979, 'best_f1': 0.964, 'recall@0.1%': 0.9896, 'precision@0.1%': 0.108, 'recall@0.5%': 0.9969, 'precision@0.5%': 0.0217, 'recall@1%': 0.9979, 'precision@1%': 0.0109, 'precision@val_thr': 0.9542, 'recall@val_thr': 0.9575, 'f1@val_thr': 0.9558, 'alerts@val_thr': 967.2787}
+/home/hack/Desktop/raptorx/projects/Pattern-lab-mono-repo/benchmark/common/models.py:120: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tf = nn.TransformerEncoder(layer, 2)
+2026-11-15 19:48:39,214 train Seq-AML-transformer epoch 1 loss 0.0307 val PR-AUC 0.6696 (17s)
+2026-11-15 19:48:56,189 train Seq-AML-transformer epoch 2 loss 0.0059 val PR-AUC 0.7208 (17s)
+2026-11-15 19:49:13,226 train Seq-AML-transformer epoch 3 loss 0.0048 val PR-AUC 0.7206 (17s)
+2026-11-15 19:49:30,153 train Seq-AML-transformer epoch 4 loss 0.0038 val PR-AUC 0.7493 (17s)
+2026-11-15 19:49:47,070 train Seq-AML-transformer epoch 5 loss 0.0033 val PR-AUC 0.7394 (17s)
+2026-11-15 19:50:04,110 train Seq-AML-transformer epoch 6 loss 0.0026 val PR-AUC 0.7410 (17s)
+2026-11-15 19:50:21,138 train Seq-AML-transformer epoch 7 loss 0.0023 val PR-AUC 0.7494 (17s)
+2026-11-15 19:50:38,235 train Seq-AML-transformer epoch 8 loss 0.0016 val PR-AUC 0.7505 (17s)
+2026-11-15 19:50:55,119 train Seq-AML-transformer epoch 9 loss 0.0012 val PR-AUC 0.7687 (17s)
+2026-11-15 19:51:12,260 train Seq-AML-transformer epoch 10 loss 0.0010 val PR-AUC 0.7642 (17s)
+2026-11-15 19:51:29,309 train Seq-AML-transformer epoch 11 loss 0.0007 val PR-AUC 0.7679 (17s)
+2026-11-15 19:51:46,344 train Seq-AML-transformer epoch 12 loss 0.0007 val PR-AUC 0.7690 (17s)
+2026-11-15 19:51:59,618 Seq AML transformer test {'pr_auc': 0.9765, 'roc_auc': 0.9981, 'best_f1': 0.9573, 'recall@0.1%': 0.9927, 'precision@0.1%': 0.1083, 'recall@0.5%': 0.9969, 'precision@0.5%': 0.0217, 'recall@1%': 0.9979, 'precision@1%': 0.0109, 'precision@val_thr': 0.9529, 'recall@val_thr': 0.9284, 'f1@val_thr': 0.9405, 'alerts@val_thr': 939.2787}
+2026-11-15 19:53:42,248 train Seq-Mule-f0-gru epoch 1 loss 0.1493 val PR-AUC 0.0382 (11s)
+2026-11-15 19:53:53,055 train Seq-Mule-f0-gru epoch 2 loss 0.0478 val PR-AUC 0.0088 (11s)
+2026-11-15 19:54:03,894 train Seq-Mule-f0-gru epoch 3 loss 0.0226 val PR-AUC 0.0048 (11s)
+2026-11-15 19:54:14,732 train Seq-Mule-f0-gru epoch 4 loss 0.0139 val PR-AUC 0.0205 (11s)
+2026-11-15 19:54:26,822 Seq Mule fold 0 gru PR-AUC 0.0022 ROC-AUC 0.9291
+/home/hack/Desktop/raptorx/projects/Pattern-lab-mono-repo/benchmark/common/models.py:120: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tf = nn.TransformerEncoder(layer, 2)
+[W1115 19:54:39.564400901 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 4294967296 bytes (free: 3929145344, total: 16758472704).
+2026-11-15 19:54:49,258 train Seq-Mule-f0-transformer epoch 1 loss 0.1227 val PR-AUC 0.0062 (22s)
+2026-11-15 19:55:11,878 train Seq-Mule-f0-transformer epoch 2 loss 0.0307 val PR-AUC 0.0385 (23s)
+2026-11-15 19:55:34,687 train Seq-Mule-f0-transformer epoch 3 loss 0.0067 val PR-AUC 0.0757 (23s)
+2026-11-15 19:55:57,707 train Seq-Mule-f0-transformer epoch 4 loss 0.0024 val PR-AUC 0.0416 (23s)
+2026-11-15 19:56:20,862 train Seq-Mule-f0-transformer epoch 5 loss 0.0022 val PR-AUC 0.0235 (23s)
+2026-11-15 19:56:43,919 train Seq-Mule-f0-transformer epoch 6 loss 0.0020 val PR-AUC 0.0770 (23s)
+2026-11-15 19:57:06,951 train Seq-Mule-f0-transformer epoch 7 loss 0.0017 val PR-AUC 0.0806 (23s)
+2026-11-15 19:57:30,103 train Seq-Mule-f0-transformer epoch 8 loss 0.0006 val PR-AUC 0.0453 (23s)
+2026-11-15 19:57:53,093 train Seq-Mule-f0-transformer epoch 9 loss 0.0001 val PR-AUC 0.0334 (23s)
+2026-11-15 19:58:16,138 train Seq-Mule-f0-transformer epoch 10 loss 0.0003 val PR-AUC 0.0443 (23s)
+2026-11-15 19:58:36,910 Seq Mule fold 0 transformer PR-AUC 0.0034 ROC-AUC 0.9137
+2026-11-15 19:58:47,818 train Seq-Mule-f1-gru epoch 1 loss 0.1492 val PR-AUC 0.0015 (11s)
+2026-11-15 19:58:58,823 train Seq-Mule-f1-gru epoch 2 loss 0.0346 val PR-AUC 0.0054 (11s)
+2026-11-15 19:59:09,788 train Seq-Mule-f1-gru epoch 3 loss 0.0139 val PR-AUC 0.0052 (11s)
+2026-11-15 19:59:20,635 train Seq-Mule-f1-gru epoch 4 loss 0.0096 val PR-AUC 0.0052 (11s)
+2026-11-15 19:59:31,621 train Seq-Mule-f1-gru epoch 5 loss 0.0069 val PR-AUC 0.0093 (11s)
+2026-11-15 19:59:42,387 train Seq-Mule-f1-gru epoch 6 loss 0.0052 val PR-AUC 0.0073 (11s)
+2026-11-15 19:59:53,087 train Seq-Mule-f1-gru epoch 7 loss 0.0033 val PR-AUC 0.0101 (11s)
+2026-11-15 20:00:04,004 train Seq-Mule-f1-gru epoch 8 loss 0.0037 val PR-AUC 0.0086 (11s)
+2026-11-15 20:00:14,904 train Seq-Mule-f1-gru epoch 9 loss 0.0031 val PR-AUC 0.0093 (11s)
+2026-11-15 20:00:25,838 train Seq-Mule-f1-gru epoch 10 loss 0.0030 val PR-AUC 0.0090 (11s)
+2026-11-15 20:00:37,971 Seq Mule fold 1 gru PR-AUC 0.0138 ROC-AUC 0.9350
+/home/hack/Desktop/raptorx/projects/Pattern-lab-mono-repo/benchmark/common/models.py:120: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tf = nn.TransformerEncoder(layer, 2)
+2026-11-15 20:01:00,657 train Seq-Mule-f1-transformer epoch 1 loss 0.1180 val PR-AUC 0.0019 (23s)
+2026-11-15 20:01:23,494 train Seq-Mule-f1-transformer epoch 2 loss 0.0213 val PR-AUC 0.0248 (23s)
+2026-11-15 20:01:46,504 train Seq-Mule-f1-transformer epoch 3 loss 0.0041 val PR-AUC 0.0115 (23s)
+2026-11-15 20:02:09,497 train Seq-Mule-f1-transformer epoch 4 loss 0.0026 val PR-AUC 0.0047 (23s)
+2026-11-15 20:02:32,451 train Seq-Mule-f1-transformer epoch 5 loss 0.0016 val PR-AUC 0.0092 (23s)
+2026-11-15 20:02:53,055 Seq Mule fold 1 transformer PR-AUC 0.0398 ROC-AUC 0.9348
+2026-11-15 20:03:03,949 train Seq-Mule-f2-gru epoch 1 loss 0.1522 val PR-AUC 0.0108 (11s)
+2026-11-15 20:03:14,928 train Seq-Mule-f2-gru epoch 2 loss 0.0466 val PR-AUC 0.0101 (11s)
+2026-11-15 20:03:25,755 train Seq-Mule-f2-gru epoch 3 loss 0.0186 val PR-AUC 0.0144 (11s)
+2026-11-15 20:03:36,540 train Seq-Mule-f2-gru epoch 4 loss 0.0114 val PR-AUC 0.0141 (11s)
+2026-11-15 20:03:47,404 train Seq-Mule-f2-gru epoch 5 loss 0.0090 val PR-AUC 0.0096 (11s)
+2026-11-15 20:03:58,399 train Seq-Mule-f2-gru epoch 6 loss 0.0060 val PR-AUC 0.0094 (11s)
+2026-11-15 20:04:10,402 Seq Mule fold 2 gru PR-AUC 0.0035 ROC-AUC 0.9254
+/home/hack/Desktop/raptorx/projects/Pattern-lab-mono-repo/benchmark/common/models.py:120: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tf = nn.TransformerEncoder(layer, 2)
+2026-11-15 20:04:33,052 train Seq-Mule-f2-transformer epoch 1 loss 0.1253 val PR-AUC 0.0070 (23s)
+2026-11-15 20:04:55,916 train Seq-Mule-f2-transformer epoch 2 loss 0.0250 val PR-AUC 0.0057 (23s)
+2026-11-15 20:05:18,982 train Seq-Mule-f2-transformer epoch 3 loss 0.0046 val PR-AUC 0.0153 (23s)
+2026-11-15 20:05:42,083 train Seq-Mule-f2-transformer epoch 4 loss 0.0036 val PR-AUC 0.0093 (23s)
+2026-11-15 20:06:05,276 train Seq-Mule-f2-transformer epoch 5 loss 0.0021 val PR-AUC 0.0056 (23s)
+2026-11-15 20:06:28,470 train Seq-Mule-f2-transformer epoch 6 loss 0.0014 val PR-AUC 0.0086 (23s)
+2026-11-15 20:06:49,050 Seq Mule fold 2 transformer PR-AUC 0.0068 ROC-AUC 0.9372
+2026-11-15 20:06:59,902 train Seq-Mule-f3-gru epoch 1 loss 0.1446 val PR-AUC 0.0029 (11s)
+2026-11-15 20:07:10,825 train Seq-Mule-f3-gru epoch 2 loss 0.0475 val PR-AUC 0.0162 (11s)
+2026-11-15 20:07:21,831 train Seq-Mule-f3-gru epoch 3 loss 0.0233 val PR-AUC 0.0464 (11s)
+2026-11-15 20:07:32,685 train Seq-Mule-f3-gru epoch 4 loss 0.0147 val PR-AUC 0.0806 (11s)
+2026-11-15 20:07:43,584 train Seq-Mule-f3-gru epoch 5 loss 0.0095 val PR-AUC 0.0362 (11s)
+2026-11-15 20:07:54,480 train Seq-Mule-f3-gru epoch 6 loss 0.0059 val PR-AUC 0.0207 (11s)
+2026-11-15 20:08:05,435 train Seq-Mule-f3-gru epoch 7 loss 0.0066 val PR-AUC 0.0331 (11s)
+2026-11-15 20:08:17,594 Seq Mule fold 3 gru PR-AUC 0.0058 ROC-AUC 0.9446
+/home/hack/Desktop/raptorx/projects/Pattern-lab-mono-repo/benchmark/common/models.py:120: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tf = nn.TransformerEncoder(layer, 2)
+2026-11-15 20:08:40,171 train Seq-Mule-f3-transformer epoch 1 loss 0.1237 val PR-AUC 0.0180 (23s)
+2026-11-15 20:09:03,045 train Seq-Mule-f3-transformer epoch 2 loss 0.0190 val PR-AUC 0.1006 (23s)
+2026-11-15 20:09:26,122 train Seq-Mule-f3-transformer epoch 3 loss 0.0071 val PR-AUC 0.0932 (23s)
+2026-11-15 20:09:49,296 train Seq-Mule-f3-transformer epoch 4 loss 0.0042 val PR-AUC 0.0978 (23s)
+2026-11-15 20:10:12,425 train Seq-Mule-f3-transformer epoch 5 loss 0.0018 val PR-AUC 0.1206 (23s)
+2026-11-15 20:10:35,882 train Seq-Mule-f3-transformer epoch 6 loss 0.0006 val PR-AUC 0.1156 (23s)
+2026-11-15 20:10:59,266 train Seq-Mule-f3-transformer epoch 7 loss 0.0009 val PR-AUC 0.1284 (23s)
+2026-11-15 20:11:22,569 train Seq-Mule-f3-transformer epoch 8 loss 0.0013 val PR-AUC 0.1065 (23s)
+2026-11-15 20:11:45,880 train Seq-Mule-f3-transformer epoch 9 loss 0.0004 val PR-AUC 0.0915 (23s)
+2026-11-15 20:12:09,188 train Seq-Mule-f3-transformer epoch 10 loss 0.0002 val PR-AUC 0.0997 (23s)
+2026-11-15 20:12:29,851 Seq Mule fold 3 transformer PR-AUC 0.0139 ROC-AUC 0.9532
+2026-11-15 20:12:40,798 train Seq-Mule-f4-gru epoch 1 loss 0.1596 val PR-AUC 0.0018 (11s)
+2026-11-15 20:12:51,598 train Seq-Mule-f4-gru epoch 2 loss 0.0563 val PR-AUC 0.0044 (11s)
+2026-11-15 20:13:02,891 train Seq-Mule-f4-gru epoch 3 loss 0.0266 val PR-AUC 0.0039 (11s)
+2026-11-15 20:13:13,993 train Seq-Mule-f4-gru epoch 4 loss 0.0170 val PR-AUC 0.0035 (11s)
+2026-11-15 20:13:25,266 train Seq-Mule-f4-gru epoch 5 loss 0.0114 val PR-AUC 0.0038 (11s)
+2026-11-15 20:13:37,638 Seq Mule fold 4 gru PR-AUC 0.0374 ROC-AUC 0.9445
+/home/hack/Desktop/raptorx/projects/Pattern-lab-mono-repo/benchmark/common/models.py:120: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tf = nn.TransformerEncoder(layer, 2)
+2026-11-15 20:13:59,843 train Seq-Mule-f4-transformer epoch 1 loss 0.1352 val PR-AUC 0.0023 (22s)
+2026-11-15 20:14:22,317 train Seq-Mule-f4-transformer epoch 2 loss 0.0387 val PR-AUC 0.0117 (22s)
+2026-11-15 20:14:45,708 train Seq-Mule-f4-transformer epoch 3 loss 0.0094 val PR-AUC 0.0045 (23s)
+2026-11-15 20:15:09,183 train Seq-Mule-f4-transformer epoch 4 loss 0.0052 val PR-AUC 0.0052 (23s)
+2026-11-15 20:15:32,632 train Seq-Mule-f4-transformer epoch 5 loss 0.0030 val PR-AUC 0.0138 (23s)
+2026-11-15 20:15:56,008 train Seq-Mule-f4-transformer epoch 6 loss 0.0023 val PR-AUC 0.0803 (23s)
+2026-11-15 20:16:19,354 train Seq-Mule-f4-transformer epoch 7 loss 0.0018 val PR-AUC 0.0281 (23s)
+2026-11-15 20:16:42,864 train Seq-Mule-f4-transformer epoch 8 loss 0.0005 val PR-AUC 0.0280 (24s)
+2026-11-15 20:17:06,295 train Seq-Mule-f4-transformer epoch 9 loss 0.0006 val PR-AUC 0.0397 (23s)
+2026-11-15 20:17:27,049 Seq Mule fold 4 transformer PR-AUC 0.1500 ROC-AUC 0.9423
+2026-11-15 20:17:27,302 Seq Mule OOF gru {'pr_auc': 0.0046, 'roc_auc': 0.8913, 'best_f1': 0.0417, 'recall@0.1%': 0.0571, 'precision@0.1%': 0.0126, 'recall@0.5%': 0.1714, 'precision@0.5%': 0.0075, 'recall@1%': 0.2143, 'precision@1%': 0.0047, 'precision@val_thr': 0.0171, 'recall@val_thr': 0.0857, 'f1@val_thr': 0.0286, 'alerts@val_thr': 350.0, 'fold_pr_auc_mean': 0.0126, 'fold_pr_auc_std': 0.0131}
+2026-11-15 20:17:27,552 Seq Mule OOF transformer {'pr_auc': 0.0274, 'roc_auc': 0.9257, 'best_f1': 0.0674, 'recall@0.1%': 0.0714, 'precision@0.1%': 0.0157, 'recall@0.5%': 0.1571, 'precision@0.5%': 0.0069, 'recall@1%': 0.2429, 'precision@1%': 0.0053, 'precision@val_thr': 0.0526, 'recall@val_thr': 0.0286, 'f1@val_thr': 0.037, 'alerts@val_thr': 38.0, 'fold_pr_auc_mean': 0.0428, 'fold_pr_auc_std': 0.0551}
+2026-11-15 20:17:27,567 Seq done in 1846s
+summaries: AML/results/summary.md Mule/results/summary.md Seq/results/summary_aml_mule.md

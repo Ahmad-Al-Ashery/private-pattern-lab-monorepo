@@ -1,0 +1,16 @@
+{
+  "labels": [
+    "layering",
+    "structuring",
+    "integration",
+    "benign_high_velocity",
+    "benign_normal"
+  ],
+  "hints": {
+    "layering": "Value is moving through accounts. Combine 24h in-then-out (forwarding_ratio with total_in), inflow_chain hops, and network connectedness (degree, centrality). A high 7d/30d/90d forwarding_ratio or a large degree by itself is not layering.",
+    "structuring": "Repeated sends just under the OMR 2,750 cash-reporting band. Prefer structuring_indicator plus an in-band amount (about OMR 550–OMR 2,750, especially OMR 2,340–OMR 2,720). Graph degree is not the main signal.",
+    "integration": "A large payment that looks like an endpoint into a legitimate-looking sink. Use amount together with trigger.category and relative_size_*.",
+    "benign_high_velocity": "No clear structuring, layering, or integration pattern, but velocity_30d is strictly greater than the numeric velocity_threshold. A null threshold cannot be exceeded.",
+    "benign_normal": "No strong AML pattern, or signals that conflict or are weak. Prefer this over forcing an AML label."
+  }
+}

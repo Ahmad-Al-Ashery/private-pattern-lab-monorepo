@@ -1,0 +1,27 @@
+[project]
+name = "patternlab-ato-gnn"
+version = "1.0.0"
+description = "ATO login graph: store, sampling, context, features and the GNN baselines."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "polars>=1.25",
+    "pyarrow>=15",
+    "scikit-learn>=1.4",
+    "torch>=2.3",
+    "torch-geometric>=2.5",
+    "xgboost>=2.0",
+    "networkx>=3.2",
+]
+
+[project.optional-dependencies]
+# stages.inspect_graph --plot
+plot = ["matplotlib>=3.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Namespace package: no patternlab/__init__.py and no patternlab/<domain>/__init__.py.
+[tool.hatch.build.targets.wheel]
+packages = ["src/patternlab"]

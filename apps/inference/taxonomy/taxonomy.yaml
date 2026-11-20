@@ -1,0 +1,107 @@
+# Pattern Lab taxonomy: the one list of intents, tactic stages and reason
+# codes that every step maps into. Only what the four models produce today.
+# Victim, synthetic and first-party get added here when they exist.
+version: 2
+
+intents:
+  - aml_risk
+  - benign_merchant_like
+  - mule
+  - ato
+
+tactic_stages:
+  - layering
+  - mule_routing
+  - cashout
+  - beneficiary_setup
+  - credential_testing
+  - dormancy
+  - benign_business_activity
+
+sources:
+  # Intent LoRA: inference_result.label
+  intent:
+    labels:
+      layering:             {intent: aml_risk, stage: layering}
+      structuring:          {intent: aml_risk, stage: mule_routing}
+      integration:          {intent: aml_risk, stage: cashout}
+      benign_normal:        {intent: benign_merchant_like, stage: benign_business_activity}
+      benign_high_velocity: {intent: benign_merchant_like, stage: benign_business_activity}
+    # Other spellings seen in older rows, mapped to the model's label.
+    aliases:
+      high_velocity_benign: benign_high_velocity
+      normal: benign_normal
+    # inference_result.reason_codes, in patternlab.aml.etl prompts/reason_codes.json order.
+    reason_codes:
+      - amount_in_split_band
+      - amount_near_reporting_band
+      - structuring_indicator_raised
+      - same_day_passthrough
+      - inflow_chain_hop
+      - large_amount
+      - sink_category_present
+      - not_same_day_passthrough
+      - relative_size_above_prior
+      - velocity_above_ceiling
+      - split_count_not_raised
+      - velocity_within_ceiling
+
+  # Mule LoRA: mule_result.call and mule_result.marks
+  mule:
+    calls:
+      mule:     {intent: mule, stage: cashout}
+      not_mule: {intent: null, stage: null}
+    reason_codes:
+      - pass_through
+      - no_pass_through
+      - fan_in
+      - rapid_forward
+      - fast_sending
+      - near_threshold
+      - shared_device
+      - unique_device
+      - shared_ip
+      - off_hours
+      - short_history
+
+  # SEPAGen: evidence only, never sets an intent.
+  sequence:
+    reason_codes:
+      - sepagen_flagged
+      - category_surprise
+      - amount_surprise
+      - hour_surprise
+      - day_surprise
+      - is_weekend_surprise
+      - time_delta_surprise
+      - country_surprise
+      - is_new_ben_surprise
+
+  # ATO login scorer: ato_result. Shared IP / ASN / user-agent is weighted
+  # evidence, not an inherited label.
+  ato:
+    is_ato: {intent: ato, stage: credential_testing}
+    # Upper bound of each band, as in ato/inference/model.py RISK_BANDS.
+    risk_bands:
+      low: 0.3
+      elevated: 0.5
+      high: 0.7
+      critical: .inf
+
+# motif/events.py symbols: last symbol of an episode decides the stage
+# when no journey or label gives one.
+journey_stages:
+  account_drain: cashout
+  credit_then_atm_cashout: cashout
+  large_transfer: cashout
+  fan_in_burst: mule_routing
+  fan_out_burst: mule_routing
+  new_beneficiary_payment: beneficiary_setup
+  small_test_transfer: beneficiary_setup
+  dormant_reactivation: dormancy
+  failed_then_success: credential_testing
+
+motif_reason_codes:
+  - new_beneficiary_then_drain
+  - test_transfer_before_large
+  - rapid_high_value_transfer

@@ -1,0 +1,111 @@
+{
+  "passthrough_ratio_min": 0.8,
+  "codes": [
+    {
+      "id": "amount_in_split_band",
+      "feature": "amount",
+      "summary": "amount sits in the OMR split band (about 550–2,750)",
+      "predicate": {
+        "op": "between",
+        "field": "amount",
+        "low": "structuring_sequence_low",
+        "high": "reporting_threshold"
+      },
+      "labels": ["structuring"]
+    },
+    {
+      "id": "amount_near_reporting_band",
+      "feature": "amount",
+      "summary": "amount sits in the tighter OMR band just under reporting (about 2,340–2,720)",
+      "predicate": {
+        "op": "between",
+        "field": "amount",
+        "low": "structuring_low",
+        "high": "structuring_high"
+      },
+      "labels": ["structuring"]
+    },
+    {
+      "id": "structuring_indicator_raised",
+      "feature": "structuring_indicator",
+      "summary": "structuring_indicator is raised (strictly greater than 0)",
+      "predicate": {"op": "gt", "field": "structuring_indicator", "value": 0},
+      "labels": ["structuring"]
+    },
+    {
+      "id": "same_day_passthrough",
+      "feature": "forwarding_ratio",
+      "summary": "24h total_in > 0 and forwarding_ratio is at least passthrough_ratio_min",
+      "predicate": {"op": "passthrough"},
+      "labels": ["layering"]
+    },
+    {
+      "id": "inflow_chain_hop",
+      "feature": "inflow_chain",
+      "summary": "inflow_chain has a hop with a populated amount",
+      "predicate": {"op": "chain_hop"},
+      "labels": ["layering"]
+    },
+    {
+      "id": "large_amount",
+      "feature": "amount",
+      "summary": "amount is at least the OMR reporting line",
+      "predicate": {"op": "gte", "field": "amount", "value": "reporting_threshold"},
+      "labels": ["integration"]
+    },
+    {
+      "id": "sink_category_present",
+      "feature": "trigger.category",
+      "summary": "trigger.category is present",
+      "predicate": {"op": "nonempty", "field": "category"},
+      "labels": ["integration"]
+    },
+    {
+      "id": "not_same_day_passthrough",
+      "feature": "forwarding_ratio",
+      "summary": "24h flow is not a same-day pass-through",
+      "predicate": {"op": "not_passthrough"},
+      "labels": ["integration", "benign_high_velocity", "benign_normal"]
+    },
+    {
+      "id": "relative_size_above_prior",
+      "feature": "relative_size_7d",
+      "summary": "relative_size_7d or relative_size_30d is above 1",
+      "predicate": {
+        "op": "any_gt",
+        "fields": ["relative_size_7d", "relative_size_30d"],
+        "value": 1
+      },
+      "labels": ["integration"]
+    },
+    {
+      "id": "velocity_above_ceiling",
+      "feature": "velocity_30d",
+      "summary": "velocity_30d is strictly greater than the numeric velocity_threshold",
+      "predicate": {
+        "op": "gt_field",
+        "field": "velocity_30d",
+        "other": "velocity_threshold"
+      },
+      "labels": ["benign_high_velocity"]
+    },
+    {
+      "id": "split_count_not_raised",
+      "feature": "structuring_indicator",
+      "summary": "structuring_indicator is not raised",
+      "predicate": {"op": "lte", "field": "structuring_indicator", "value": 0},
+      "labels": ["benign_high_velocity", "benign_normal"]
+    },
+    {
+      "id": "velocity_within_ceiling",
+      "feature": "velocity_30d",
+      "summary": "velocity_30d is at or below the numeric velocity_threshold",
+      "predicate": {
+        "op": "lte_field",
+        "field": "velocity_30d",
+        "other": "velocity_threshold"
+      },
+      "labels": ["benign_normal"]
+    }
+  ]
+}
