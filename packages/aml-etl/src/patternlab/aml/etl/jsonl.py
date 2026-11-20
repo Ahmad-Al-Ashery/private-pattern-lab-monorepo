@@ -59,6 +59,9 @@ def features_to_eval_records(
     batch_size: int = JSONL_BATCH_SIZE,
     reason_provider: str | None = None,
     reason_model: str | None = None,
+    include_gold: bool = True,
+    score_txn_ids: set[str] | None = None,
+    source: str = "AMLNet",
 ) -> list[dict[str, Any]]:
     """Convert a feature table into eval JSONL records (one per transaction)."""
 
@@ -73,6 +76,9 @@ def features_to_eval_records(
             progress=False,
             reason_provider=reason_provider,
             reason_model=reason_model,
+            include_gold=include_gold,
+            score_txn_ids=score_txn_ids,
+            source=source,
         )
     ]
 
@@ -101,6 +107,9 @@ def write_eval_jsonl_from_features(
     batch_size: int = JSONL_BATCH_SIZE,
     reason_provider: str | None = None,
     reason_model: str | None = None,
+    include_gold: bool = True,
+    score_txn_ids: set[str] | None = None,
+    source: str = "AMLNet",
 ) -> tuple[Path, dict[str, int]]:
     """Write JSONL in one sequential pass. One record is in memory at a time."""
 
@@ -117,11 +126,17 @@ def write_eval_jsonl_from_features(
             progress=True,
             reason_provider=reason_provider,
             reason_model=reason_model,
+            include_gold=include_gold,
+            score_txn_ids=score_txn_ids,
+            source=source,
         ):
             handle.write(
                 json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n"
             )
-            counts[str(record["output"]["label"])] += 1
+            if include_gold:
+                counts[str(record["output"]["label"])] += 1
+            else:
+                counts["records"] += 1
     return path, dict(counts)
 
 
@@ -155,6 +170,9 @@ def _iter_eval_records(
     progress: bool = True,
     reason_provider: str | None = None,
     reason_model: str | None = None,
+    include_gold: bool = True,
+    score_txn_ids: set[str] | None = None,
+    source: str = "AMLNet",
 ) -> Iterator[tuple[int, dict[str, Any]]]:
     if df.empty:
         return
@@ -165,39 +183,57 @@ def _iter_eval_records(
     cfg = config or FeatureConfig()
     work = _ensure_time_order(df)
     n = len(work)
-    velocity_thresholds = _normal_velocity_threshold(work)
-    keep = _undersample_benign_index_set(
-        work, velocity_thresholds, cap=undersample_benign, seed=seed
-    )
+    if include_gold:
+        velocity_thresholds = _normal_velocity_threshold(work)
+        keep = _undersample_benign_index_set(
+            work, velocity_thresholds, cap=undersample_benign, seed=seed
+        )
+    else:
+        velocity_thresholds = np.full(n, np.nan, dtype=np.float64)
+        keep = None
     window = _window_label()
     states: dict[str, dict[str, Any]] = {}
     reason_fn = None
     n_keep = n if keep is None else len(keep)
     logger.info(
-        "JSONL will write %s / %s rows; gold reason codes only on those kept rows",
+        "JSONL will write %s / %s rows%s",
         f"{n_keep:,}",
         f"{n:,}",
+        "; gold reason codes only on those kept rows"
+        if include_gold
+        else " (no gold output)",
     )
 
     with _progress(n_keep if progress else 0, "JSONL") as pbar:
         for i, row in enumerate(work.itertuples(index=False)):
             if keep is not None and i not in keep:
                 continue
+            txn_id = _row_txn_id(row, "")
+            if score_txn_ids is not None and txn_id not in score_txn_ids:
+                continue
             threshold = (
                 float(velocity_thresholds[i])
                 if np.isfinite(velocity_thresholds[i])
                 else float("inf")
             )
-            record = _row_to_record(row, i, threshold, window)
-            entity_id = str(record["entity_id"])
-            state = states.get(entity_id)
-            if state is None:
-                state = {"k_seq": 0, "prior_ids": []}
-                states[entity_id] = state
-            _apply_gold_confidence(record, row, i, state, cfg)
-            if reason_fn is None:
-                reason_fn = _bind_reason_fn(reason_provider, reason_model)
-            record["output"]["reason"] = reason_fn(record)
+            record = _row_to_record(
+                row,
+                i,
+                threshold,
+                window,
+                include_gold=include_gold,
+                source=source,
+            )
+            if include_gold:
+                entity_id = str(record["entity_id"])
+                state = states.get(entity_id)
+                if state is None:
+                    state = {"k_seq": 0, "prior_ids": []}
+                    states[entity_id] = state
+                _apply_gold_confidence(record, row, i, state, cfg)
+                if reason_fn is None:
+                    reason_fn = _bind_reason_fn(reason_provider, reason_model)
+                record["output"]["reason"] = reason_fn(record)
             yield i, record
             if progress:
                 pbar.update(1)
@@ -527,13 +563,33 @@ def _parse_inflow_chain(value: Any) -> list:
     return []
 
 
+def _cell_str(row: Any, name: str, default: str = "") -> str:
+    value = getattr(row, name, None)
+    try:
+        if value is None or pd.isna(value):
+            return default
+    except (TypeError, ValueError):
+        if value is None:
+            return default
+    text = str(value).strip()
+    if not text or text.lower() in {"nan", "none", "nat", "<na>"}:
+        return default
+    return text
+
+
 def _row_to_record(
     row: Any,
     row_index: int,
     velocity_threshold: float,
     window: str,
+    *,
+    include_gold: bool = True,
+    source: str = "AMLNet",
 ) -> dict[str, Any]:
-    entity_id = str(getattr(row, "nameOrig", f"row{row_index}"))
+    payer = _cell_str(row, "payer_account_number")
+    payee = _cell_str(row, "payee_account_number")
+    customer_id = _cell_str(row, "customer_id")
+    entity_id = customer_id or payer or f"row{row_index}"
     tx, _chain_text = _tx_features(row)
     tx["velocity_threshold"] = (
         velocity_threshold if np.isfinite(velocity_threshold) else None
@@ -543,13 +599,18 @@ def _row_to_record(
         "category": str(getattr(row, "category", "")),
         "amount": round(float(getattr(row, "amount", 0.0)), 3),
     }
-    label = _gold_label(row, velocity_threshold)
-    # trigger_id = f"{entity_id}:{row_index}"
     trigger_id = _row_txn_id(row, f"{entity_id}:{row_index}")
-    return {
-        "source": "AMLNet",
+    record: dict[str, Any] = {
+        "source": source,
         "entity_id": entity_id,
         "trigger_id": trigger_id,
+        "customer_id": customer_id,
+        "payer_account_number": payer,
+        "payee_account_number": payee,
+        "nameOrig": _cell_str(row, "nameOrig"),
+        "nameDest": _cell_str(row, "nameDest"),
+        "nameOrig_source": _cell_str(row, "nameOrig_source"),
+        "nameDest_source": _cell_str(row, "nameDest_source"),
         "input": {
             "v": 2,
             "w": window,
@@ -557,11 +618,13 @@ def _row_to_record(
             "trigger": {k: v for k, v in trigger.items() if k != "amount"},
             "ask": list(ASK_FIELDS),
         },
-        "output": {
-            "label": label,
-            "reason": [],
-        },
     }
+    if include_gold:
+        record["output"] = {
+            "label": _gold_label(row, velocity_threshold),
+            "reason": [],
+        }
+    return record
 
 
 def label_counts(records: list[dict[str, Any]]) -> dict[str, int]:

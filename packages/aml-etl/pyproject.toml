@@ -1,6 +1,6 @@
 [project]
 name = "patternlab-aml-etl"
-version = "1.0.0"
+version = "1.1.0"
 description = "AMLNet Algorithm 2 transaction features and the intent JSONL."
 requires-python = ">=3.11"
 dependencies = [
@@ -9,6 +9,8 @@ dependencies = [
     "numpy",
     "networkx",
     "tqdm",
+    # 1.1.0: production batches come from ClickHouse (clickhouse.py)
+    "clickhouse-connect",
 ]
 
 [project.optional-dependencies]

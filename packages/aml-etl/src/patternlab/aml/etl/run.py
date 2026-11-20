@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from .clickhouse import connect as clickhouse_connect_client
+from .clickhouse import load_batch_with_history
 from .config import FEATURE_COLUMNS, FeatureConfig
 from .extract import extract_features, load_amlnet_csv
 from .jsonl import write_eval_jsonl_from_features
@@ -39,6 +41,32 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=Path,
         default=DEFAULT_OUTPUT,
         help="Feature table path (.csv or .parquet). Use .jsonl to write eval JSONL as the main output.",
+    )
+    parser.add_argument(
+        "--from-clickhouse",
+        action="store_true",
+        help="Load the next ClickHouse batch (plus account-scoped 90d history) instead of a CSV.",
+    )
+    parser.add_argument(
+        "--no-gold",
+        action="store_true",
+        help="Write JSONL input only: no gold output labels or reasons.",
+    )
+    parser.add_argument(
+        "--cursor-ts",
+        default=None,
+        help="ISO timestamp exclusive lower bound for --from-clickhouse.",
+    )
+    parser.add_argument(
+        "--cursor-txn-id",
+        default="",
+        help="txn_id exclusive lower bound paired with --cursor-ts.",
+    )
+    parser.add_argument(
+        "--inference-batch-size",
+        type=int,
+        default=1000,
+        help="ClickHouse batch size for --from-clickhouse (default 1000).",
     )
     parser.add_argument(
         "--from-features",
@@ -143,6 +171,9 @@ def _write_jsonl(
     seed: int,
     reason_provider: str | None,
     reason_model: str | None,
+    include_gold: bool = True,
+    score_txn_ids: set[str] | None = None,
+    source: str = "AMLNet",
 ) -> None:
     logger.info("writing JSONL in batches to %s", path)
     _path, counts = write_eval_jsonl_from_features(
@@ -152,6 +183,9 @@ def _write_jsonl(
         seed=seed,
         reason_provider=reason_provider,
         reason_model=reason_model,
+        include_gold=include_gold,
+        score_txn_ids=score_txn_ids,
+        source=source,
     )
     logger.info("wrote %s JSONL records to %s", f"{sum(counts.values()):,}", _path)
     logger.info("JSONL labels: %s", counts)
@@ -195,6 +229,46 @@ def main(argv: list[str] | None = None) -> int:
     if args.from_features is not None:
         logger.info("loading features from %s", args.from_features)
         features = _load_feature_table(args.from_features)
+        score_ids = None
+        source = "AMLNet"
+    elif args.from_clickhouse:
+        from datetime import datetime, timezone
+
+        cursor_ts = None
+        if args.cursor_ts:
+            cursor_ts = datetime.fromisoformat(args.cursor_ts.replace("Z", "+00:00"))
+            if cursor_ts.tzinfo is None:
+                cursor_ts = cursor_ts.replace(tzinfo=timezone.utc)
+        client = clickhouse_connect_client()
+        try:
+            batch, combined = load_batch_with_history(
+                client,
+                cursor_ts=cursor_ts,
+                cursor_txn_id=args.cursor_txn_id or None,
+                limit=args.inference_batch_size,
+            )
+        finally:
+            client.close()
+        if combined.empty:
+            logger.info("ClickHouse batch is empty")
+            features = combined
+            score_ids = set()
+        else:
+            config = FeatureConfig(
+                batch_size=args.batch_size,
+                network_max_depth=args.network_depth,
+                network_max_children=args.network_children,
+            )
+            logger.info(
+                "loaded %s combined rows (%s batch); extracting features",
+                f"{len(combined):,}",
+                f"{len(batch):,}",
+            )
+            features = extract_features(
+                combined, config, history_key="customer_id"
+            )
+            score_ids = set(batch["txn_id"].astype(str))
+        source = "clickhouse"
     else:
         config = FeatureConfig(
             batch_size=args.batch_size,
@@ -206,6 +280,8 @@ def main(argv: list[str] | None = None) -> int:
         logger.info("loaded %s transactions; extracting features", f"{len(raw):,}")
         features = extract_features(raw, config)
         logger.info("feature extraction finished")
+        score_ids = None
+        source = "AMLNet"
 
     logger.info("summarizing features")
     _log_sanity(features)
@@ -222,6 +298,9 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.jsonl_seed,
             reason_provider=args.jsonl_reason_provider,
             reason_model=args.jsonl_reason_model,
+            include_gold=not args.no_gold,
+            score_txn_ids=score_ids,
+            source=source,
         )
     elif args.from_features is not None:
         raise SystemExit("`--from-features` requires `--jsonl` or `--output *.jsonl`")

@@ -85,13 +85,15 @@ def load_amlnet_csv(
 def extract_features(
     df: pd.DataFrame,
     config: FeatureConfig | None = None,
+    *,
+    history_key: str | None = None,
 ) -> pd.DataFrame:
     """
     Compute Algorithm 2 features for every transaction.
 
-    Customer amount/temporal history is causal (past txs of the originator
-    only). Network metrics use the originator/destination in-out counterparty
-    chain (max depth and max children per direction).
+    Amount/temporal history is causal on ``history_key`` (production:
+    ``customer_id``; CSV default: ``nameOrig``). Network metrics still use
+    originator/destination (payer/payee) as the send/receive join.
     """
 
     config = config or FeatureConfig()
@@ -106,6 +108,20 @@ def extract_features(
         raise ValueError("lookback_windows_days must not be empty")
 
     work = df.sort_values("timestamp", kind="mergesort").reset_index(drop=True)
+    if "hour" not in work.columns:
+        work["hour"] = pd.to_datetime(work["timestamp"], utc=True).dt.hour
+    if "day_of_week" not in work.columns:
+        work["day_of_week"] = pd.to_datetime(work["timestamp"], utc=True).dt.dayofweek
+    key = history_key
+    if not key:
+        key = "customer_id" if "customer_id" in work.columns else "nameOrig"
+    if key not in work.columns:
+        key = "nameOrig"
+    if key != "nameOrig" and "nameOrig" in work.columns:
+        keys = work[key].astype(str)
+        blank = keys.str.strip().isin({"", "nan", "None", "<NA>"})
+        work = work.copy()
+        work[key] = keys.where(~blank, work["nameOrig"].astype(str))
     n = len(work)
     relative_size = {d: np.ones(n, dtype=np.float64) for d in windows}
     structuring = np.zeros(n, dtype=np.float64)
@@ -124,6 +140,7 @@ def extract_features(
         periodicity,
         deviation,
         windows,
+        history_key=key,
     )
     in_n = np.zeros(n, dtype=np.float64)
     cp_in_u = np.zeros(n, dtype=np.float64)
@@ -269,8 +286,9 @@ def _fill_amount_temporal(
     periodicity: dict[int, np.ndarray],
     deviation: np.ndarray,
     windows: tuple[int, ...],
+    history_key: str = "nameOrig",
 ) -> None:
-    """Per-originator history for amount and temporal features."""
+    """Per-entity history for amount and temporal features."""
 
     amounts = work["amount"].to_numpy(dtype=np.float64)
     hours = work["hour"].to_numpy(dtype=np.float64)
@@ -288,7 +306,7 @@ def _fill_amount_temporal(
     biz_end = config.business_hour_end
     weekend = set(config.weekend_days)
 
-    grouped = work.groupby("nameOrig", sort=False).indices
+    grouped = work.groupby(history_key, sort=False).indices
     for positions in grouped.values():
         pos = np.asarray(positions, dtype=np.intp)
         a = amounts[pos]
