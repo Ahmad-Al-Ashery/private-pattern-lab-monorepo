@@ -7,7 +7,7 @@ Nothing runs when the OMR copy exists, so a rerun keeps the same txn ids.
 """
 
 from pathlib import Path
-from uuid import uuid4
+from uuid import NAMESPACE_DNS, uuid5
 
 import pandas as pd
 import requests
@@ -35,12 +35,11 @@ def download() -> None:
 
 
 def convert() -> None:
-    if OMR.exists():
-        print(f"AMLNet OMR copy exists: {OMR}")
-        return
     df = pd.read_csv(RAW)
     pattern = (
-        r"datetime\.datetime\(" r"(\d+),\s*(\d+),\s*(\d+),\s*" r"(\d+),\s*(\d+),\s*(\d+)"
+        r"datetime\.datetime\("
+        r"(\d+),\s*(\d+),\s*(\d+),\s*"
+        r"(\d+),\s*(\d+),\s*(\d+)"
     )
     parts = df["metadata"].str.extract(pattern)
     parts.columns = ["year", "month", "day", "hour", "minute", "second"]
@@ -50,7 +49,7 @@ def convert() -> None:
     df = df[keep].copy()
     for column in ("amount", "oldbalanceOrg", "newbalanceOrig"):
         df[column] = df[column] * AUD_TO_OMR
-    df["txn_id"] = [str(uuid4()) for _ in range(len(df))]
+    df["txn_id"] = [str(uuid5(NAMESPACE_DNS, str(i))) for i in range(len(df))]
     partial = OMR.with_name(OMR.name + ".partial")
     df.to_csv(partial, index=False)
     partial.replace(OMR)
