@@ -1,7 +1,17 @@
-#!/bin/bash
-# Optional: pass --ato (or ato) to also download the account-takeover login
-# dataset. It is not an input to the AML merge. The CSV lands in OUTPUT/;
+#!/usr/bin/env bash
+# Build the merged dataset in OUTPUT/:
+#   1. AMLNet: download (AUD) and write the OMR copy with txn ids into INPUT/
+#   2. PhantomLedger: start its Postgres and generate the 2025 mule-temporal ledger
+#   3. merge_pipeline: extract, label, merge and check (an argument starts at that step)
+#
+#   ./run.sh                 every step
+#   ./run.sh merge           steps 1-2, then merge_pipeline from its merge step onward
+#   ./run.sh --ato           also download the account-takeover login dataset
+#
+# --ato (or ato) is not an input to the AML merge. The CSV lands in OUTPUT/;
 # the zip and the rest of the archive land in OUTPUT/ato/.
+set -euo pipefail
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Settings: env/BuildingDataSet.env at the repo root (copy env/BuildingDataSet.env.example).
 ENV_FILE="${ENV_FILE:-${ROOT}/../../env/BuildingDataSet.env}"
@@ -21,7 +31,6 @@ for arg in "$@"; do
 done
 
 download_ato() {
-  set -euo pipefail
   local output="${PIPELINE_OUTPUT:-${ROOT}/OUTPUT}"
   local bundle="${output}/ato"
   local url="https://zenodo.org/records/6782156/files/rba-dataset.zip?download=1"
@@ -70,21 +79,16 @@ download_ato() {
   echo "ATO archive and extras: ${bundle}"
 }
 
-python3 1-AML-NEt.py
+cd "${ROOT}"
 
-if [ ! -d PhantomLedger ]; then
-  git clone https://github.com/abrahamchandy95/PhantomLedger.git
-  git -C PhantomLedger checkout --detach 01f1e77a2de99e5c98fa8cf0e6c88b3e8ffb9a55
-fi
+echo "=== AMLNet"
+python3 1-AML-NET.py
 
-cd ..
-python3 files_to_write.py
+echo "=== PhantomLedger"
+bash PhantomLedger/run.sh
 
-cd PhantomLedger
-bash run.sh
-
-cd ..
-bash merge_pipeline/run.sh "${PIPELINE_ARGS[@]}"
+echo "=== merge_pipeline"
+bash merge_pipeline/run.sh ${PIPELINE_ARGS[@]+"${PIPELINE_ARGS[@]}"}
 
 if [[ "${DOWNLOAD_ATO}" -eq 1 ]]; then
   download_ato

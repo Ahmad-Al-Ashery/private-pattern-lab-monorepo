@@ -10,16 +10,25 @@ Features and labels are written to **separate files**, joined on `txn_id` / `acc
 ## Run
 
 ```sh
-./run.sh                 # all steps
-./run.sh --ato           # all steps, and download the ATO login dataset
+python run.py BuildingDataSet ./run.sh          # from the repo root: all steps
+python run.py BuildingDataSet ./run.sh --ato    # all steps, and download the ATO login dataset
 ```
+
+`run.sh` runs three stages from this folder:
+
+1. `1-AML-NET.py` downloads AMLNet (AUD) to `INPUT/AMLNet_August 2025.csv` and writes the OMR copy with one `txn_id` per row to `INPUT/AMLNet_August Thawani 2025.csv`. Nothing runs when the OMR copy exists, so the txn ids stay stable across runs.
+2. `PhantomLedger/run.sh` starts the Postgres container and generates the 2025 mule-temporal ledger. It needs Docker, g++-14 and the libpq headers it names.
+3. `merge_pipeline/run.sh` runs the seven steps below. A step name starts there instead: `./run.sh merge`.
+
+Settings come from `env/BuildingDataSet.env` at the repo root (copy `env/BuildingDataSet.env.example`).
 
 | Variable | Default |
 |---|---|
-| `AMLNET_CSV` | `../INPUT/AMLNet_August Thawani 2025.csv` |
+| `AMLNET_CSV` | `INPUT/AMLNet_August Thawani 2025.csv` |
 | `PL_PG_URI` | `postgresql://postgres@127.0.0.1:5432/phantomledger` |
 | `PL_CHUNK_ROWS` | `5000000` transactions per extraction chunk |
-| `PIPELINE_DATA` | `./data` |
+| `PIPELINE_DATA` | `merge_pipeline/data` |
+| `PIPELINE_OUTPUT` | `OUTPUT` |
 
 `--ato` (or `ato`) can sit anywhere in the arguments. Other arguments are still the merge-pipeline step name, for example `./run.sh merge --ato`.
 

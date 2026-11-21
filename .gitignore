@@ -35,6 +35,7 @@ AGENTS.md
 # ---- data, caches, logs (regenerable or too large for git)
 *.parquet
 *.parquet.tmp
+*.partial
 *.csv
 *.jsonl
 *.npy
