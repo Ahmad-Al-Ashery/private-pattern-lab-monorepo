@@ -12,9 +12,8 @@ A finished part is skipped on a rerun; pass --force to rebuild all parts.
 
 import argparse
 
-import polars as pl
-
 import config
+import polars as pl
 from common.io import tmp_path, write
 
 S = config.PG_SCHEMA

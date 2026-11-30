@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "BuildingDataSet: PhantomLedger (optional)",
+      "type": "shell",
+      "command": "choice=\"${input:runPhantomLedger}\"; if [ \"$choice\" = yes ]; then bash \"${workspaceFolder}/apps/BuildingDataSet/PhantomLedger/run.sh\"; else echo \"Skipping PhantomLedger/run.sh\"; fi",
+      "options": {
+        "cwd": "${workspaceFolder}/apps/BuildingDataSet/PhantomLedger"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "close": false
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "runPhantomLedger",
+      "type": "pickString",
+      "description": "Generate the PhantomLedger dataset before extract? Skip when run.sh has already finished.",
+      "options": [
+        { "label": "Skip — already generated", "value": "no" },
+        { "label": "Run PhantomLedger/run.sh", "value": "yes" }
+      ],
+      "default": "no"
+    }
+  ]
+}

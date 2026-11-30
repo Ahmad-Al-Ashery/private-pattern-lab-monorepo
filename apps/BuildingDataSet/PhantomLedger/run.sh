@@ -39,9 +39,13 @@ fi
 # Trust auth on 127.0.0.1, as printed by postgres/run.sh.
 export PL_PG='host=127.0.0.1 port=5432 dbname=phantomledger user=postgres'
 
-# libpq-dev is not installed, so CMake cannot find the client on its own.
-# Headers live in the local pgdev tree; the runtime library is the system libpq.
-pg_include="${HOME}/.local/share/phantomledger/pgdev/usr/include/postgresql"
+if command -v sudo >/dev/null 2>&1 && [ "$(id -u)" -ne 0 ]; then
+    echo $id
+else
+    SUDO=""
+fi
+$SUDO apt update && $SUDO apt install -y libpq-dev libpq5
+pg_include=/usr/include/postgresql
 pg_library=/usr/lib/x86_64-linux-gnu/libpq.so.5
 if [[ ! -f "${pg_include}/libpq-fe.h" || ! -e "${pg_library}" ]]; then
   echo "PostgreSQL client not found." >&2

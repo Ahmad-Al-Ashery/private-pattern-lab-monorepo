@@ -8,9 +8,8 @@ to the AMLNet class it behaves like, not the one with the closest name.
 Writes reports/typology_profile.csv.
 """
 
-import polars as pl
-
 import config
+import polars as pl
 from common.io import scan
 
 

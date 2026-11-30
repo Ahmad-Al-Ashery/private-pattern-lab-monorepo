@@ -22,7 +22,6 @@ env/*.env
 !env/*.env.example
 
 # ---- editors, OS, assistants
-.vscode/
 .idea/
 .claude/
 .codex/

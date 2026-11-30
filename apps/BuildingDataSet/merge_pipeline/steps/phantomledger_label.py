@@ -18,12 +18,10 @@ Writes transaction staging tables, account labels straight to output, and
 reports/phantomledger_label_counts.csv.
 """
 
-import polars as pl
-
 import config
+import polars as pl
 from common.io import clear, write
 from common.schema import (
-    # ACCOUNT_FEATURES,
     ACCOUNT_LABELS,
     TXN_FEATURES,
     TXN_LABELS,
@@ -194,19 +192,6 @@ def account_tables(kept: pl.LazyFrame, accounts: pl.DataFrame) -> pl.DataFrame:
         ),
     )
 
-    # features = conform(
-    #     df,
-    #     {
-    #         "account_id": pl.col("account_id"),
-    #         "partner": pl.lit(config.PL_PARTNER),
-    #         "account_type": pl.col("account_type"),
-    #         "is_external": pl.col("is_external"),
-    #         "first_seen_time": pl.when(pl.col("first_seen_ts_ms") > 0).then(
-    #             utc_from_ms("first_seen_ts_ms")
-    #         ),
-    #     },
-    #     ACCOUNT_FEATURES,
-    # )
     labels = conform(
         df,
         {

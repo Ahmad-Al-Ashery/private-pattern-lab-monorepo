@@ -57,8 +57,11 @@ def build_nodes() -> pl.DataFrame:
     seen = (
         pl.concat(
             [
-                t.select(pl.col("account_id"), "partner"),
-                t.select(pl.col("payee_account_number").alias("account_id"), "partner"),
+                t.select(pl.col("account_id"), pl.col("partner")),
+                t.select(
+                    pl.col("payee_account_number").alias("account_id"),
+                    pl.col("partner"),
+                ),
             ]
         )
         .unique(subset=["account_id"], keep="first")
@@ -82,6 +85,7 @@ def build_nodes() -> pl.DataFrame:
         on="account_id",
         how="left",
     ).with_columns(
+        # TODO: -1 is not as counterparties at all they are just nodes not mule and found in the AML
         # 1 / 0 for accounts in account_labels, -1 for accounts that only appear as counterparties.
         pl.col("is_mule").fill_null(-1)
     )
@@ -94,12 +98,16 @@ def build_transactions(nodes: pl.DataFrame) -> dict[str, np.ndarray]:
     lab = pl.scan_parquet(TXN_LABELS_PATH).select(
         "txn_id", "is_laundering", "typology", "launder_ring_id"
     )
-    idmap = nodes.lazy().select("account_id", "node")
+    id_map = nodes.lazy().select("account_id", "node")
     df = (
         t.join(lab, on="txn_id", how="left")
-        .join(idmap.rename({"account_id": "account_id", "node": "src"}), on="account_id", how="left")
         .join(
-            idmap.rename({"account_id": "payee_account_number", "node": "dst"}),
+            id_map.rename({"node": "src"}),
+            on="account_id",
+            how="left",
+        )
+        .join(
+            id_map.rename({"account_id": "payee_account_number", "node": "dst"}),
             on="payee_account_number",
             how="left",
         )
@@ -107,14 +115,17 @@ def build_transactions(nodes: pl.DataFrame) -> dict[str, np.ndarray]:
         .sort(["ts_ms", "txn_id"])
         .collect()
     )
-    log.info("joined %s rows in %.0fs", f"{len(df):,}", time.time() - t0)
+    log.info(f"joined {len(df):,} rows in {time.time() - t0:.0f}s")
 
     vocab: dict[str, list[str]] = {}
     arrays: dict[str, np.ndarray] = {
         "src": df["src"].to_numpy().astype(np.int32),
         "dst": df["dst"].to_numpy().astype(np.int32),
         "ts_ms": df["ts_ms"].to_numpy().astype(np.int64),
-        "amount": df["transaction_amount_value"].fill_null(0.0).to_numpy().astype(np.float32),
+        "amount": df["transaction_amount_value"]
+        .fill_null(0.0)
+        .to_numpy()
+        .astype(np.float32),
         "is_laundering": df["is_laundering"].fill_null(0).to_numpy().astype(np.int8),
         "ring": df["launder_ring_id"].fill_null(-1).to_numpy().astype(np.int32),
     }
@@ -131,9 +142,9 @@ def build_transactions(nodes: pl.DataFrame) -> dict[str, np.ndarray]:
     for name, arr in arrays.items():
         np.save(TXN_DIR / f"{name}.npy", arr)
     (CACHE_DIR / "vocab.json").write_text(json.dumps(vocab, indent=1))
-    df.select(pl.int_range(pl.len(), dtype=pl.Int64).alias("txn_idx"), "txn_id").write_parquet(
-        CACHE_DIR / "txn_ids.parquet"
-    )
+    df.select(
+        pl.int_range(pl.len(), dtype=pl.Int64).alias("txn_idx"), "txn_id"
+    ).write_parquet(CACHE_DIR / "txn_ids.parquet")
     log.info("wrote txn cache in %.0fs", time.time() - t0)
     return arrays
 
@@ -149,7 +160,9 @@ def build_events(arrays: dict[str, np.ndarray], n_nodes: int) -> None:
     acc = np.concatenate([src, dst[not_self]])
     cp = np.concatenate([dst, src[not_self]])
     tx = np.concatenate([txn, txn[not_self]])
-    direction = np.concatenate([np.ones(n, np.int8), np.zeros(int(not_self.sum()), np.int8)])
+    direction = np.concatenate(
+        [np.ones(n, np.int8), np.zeros(int(not_self.sum()), np.int8)]
+    )
     # txn index is already time-ordered, so sorting by (acc, txn) == (acc, time).
     order = np.lexsort((tx, acc))
     acc, cp, tx, direction = acc[order], cp[order], tx[order], direction[order]
@@ -206,7 +219,11 @@ def main() -> None:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     nodes = build_nodes()
     nodes.write_parquet(CACHE_DIR / "nodes.parquet")
-    log.info("nodes: %s (%s labelled mule)", f"{len(nodes):,}", int((nodes["is_mule"] == 1).sum()))
+    log.info(
+        "nodes: %s (%s labelled mule)",
+        f"{len(nodes):,}",
+        int((nodes["is_mule"] == 1).sum()),
+    )
     arrays = build_transactions(nodes)
     build_events(arrays, len(nodes))
     build_edges(arrays)

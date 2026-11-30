@@ -1,0 +1,765 @@
+{
+    // One debug menu for every app. Each configuration uses that app's own
+    // .venv (create it with `python run.py sync`), starts in that app's folder,
+    // and loads env/<app>.env (copy the matching env/<app>.env.example first).
+    //
+    // App configurations run the pinned package release installed in that venv.
+    // Breakpoints in packages/ are hit by the "dev:" configurations, which use
+    // the root .venv (live, editable source).
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "BuildingDataSet: AMLNet download",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/BuildingDataSet/1-AML-NET.py",
+            "cwd": "${workspaceFolder}/apps/BuildingDataSet",
+            "python": "${workspaceFolder}/apps/BuildingDataSet/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/BuildingDataSet.env",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "1. BuildingDataSet", "order": 1 }
+        },
+        {
+            "name": "BuildingDataSet: prepare AMLNet",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "steps.amlnet_prepare",
+            "cwd": "${workspaceFolder}/apps/BuildingDataSet/merge_pipeline",
+            "python": "${workspaceFolder}/apps/BuildingDataSet/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/BuildingDataSet.env",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "1. BuildingDataSet", "order": 2 }
+        },
+        {
+            "name": "BuildingDataSet: extract PhantomLedger",
+            "type": "debugpy",
+            "request": "launch",
+            "preLaunchTask": "BuildingDataSet: PhantomLedger (optional)",
+            "module": "steps.phantomledger_extract",
+            "cwd": "${workspaceFolder}/apps/BuildingDataSet/merge_pipeline",
+            "args": ["--force"],
+            "python": "${workspaceFolder}/apps/BuildingDataSet/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/BuildingDataSet.env",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "1. BuildingDataSet", "order": 3 }
+        },
+        {
+            "name": "BuildingDataSet: label PhantomLedger",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "steps.phantomledger_label",
+            "cwd": "${workspaceFolder}/apps/BuildingDataSet/merge_pipeline",
+            "python": "${workspaceFolder}/apps/BuildingDataSet/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/BuildingDataSet.env",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "1. BuildingDataSet", "order": 4 }
+        },
+        {
+            "name": "BuildingDataSet: resolve IPs",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "steps.resolve_ips",
+            "cwd": "${workspaceFolder}/apps/BuildingDataSet/merge_pipeline",
+            "python": "${workspaceFolder}/apps/BuildingDataSet/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/BuildingDataSet.env",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "1. BuildingDataSet", "order": 5 }
+        },
+        {
+            "name": "BuildingDataSet: merge",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "steps.merge",
+            "cwd": "${workspaceFolder}/apps/BuildingDataSet/merge_pipeline",
+            "python": "${workspaceFolder}/apps/BuildingDataSet/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/BuildingDataSet.env",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "1. BuildingDataSet", "order": 6 }
+        },
+        {
+            "name": "BuildingDataSet: checks",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "steps.checks",
+            "cwd": "${workspaceFolder}/apps/BuildingDataSet/merge_pipeline",
+            "python": "${workspaceFolder}/apps/BuildingDataSet/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/BuildingDataSet.env",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "1. BuildingDataSet", "order": 7 }
+        },
+        {
+            "name": "BuildingDataSet: profile typologies",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "steps.profile_typologies",
+            "cwd": "${workspaceFolder}/apps/BuildingDataSet/merge_pipeline",
+            "python": "${workspaceFolder}/apps/BuildingDataSet/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/BuildingDataSet.env",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "1. BuildingDataSet", "order": 8 }
+        },
+        {
+            "name": "training/AML: ETL",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "patternlab.aml.etl",
+            "args": ["--nrows", "20000", "--jsonl", "ETL/data/sample.jsonl"],
+            "cwd": "${workspaceFolder}/apps/training/AML",
+            "python": "${workspaceFolder}/apps/training/AML/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "2. training/AML", "order": 1 }
+        },
+        {
+            "name": "training/AML: GraphToken train",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/training/AML/GraphToken/train.py",
+            "args": ["--config", "configs/train.json"],
+            "cwd": "${workspaceFolder}/apps/training/AML/GraphToken",
+            "python": "${workspaceFolder}/apps/training/AML/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "PYTHONPATH": "${workspaceFolder}/apps/training/AML/GraphToken",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "2. training/AML", "order": 2 }
+        },
+        {
+            "name": "training/AML: GraphToken evaluate",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/training/AML/GraphToken/evaluate.py",
+            "args": [
+                "--checkpoint",
+                "models/best",
+                "--data",
+                "data/test.jsonl"
+            ],
+            "cwd": "${workspaceFolder}/apps/training/AML/GraphToken",
+            "python": "${workspaceFolder}/apps/training/AML/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "PYTHONPATH": "${workspaceFolder}/apps/training/AML/GraphToken",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "2. training/AML", "order": 3 }
+        },
+        {
+            "name": "training/AML: pytest",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["-q", "-p", "no:cacheprovider", "GraphToken/tests"],
+            "cwd": "${workspaceFolder}/apps/training/AML",
+            "python": "${workspaceFolder}/apps/training/AML/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "2. training/AML", "order": 4 }
+        },
+        {
+            "name": "training/Mule: ETL",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "patternlab.mule.etl",
+            "args": [
+                "--labels",
+                "data_csv/accounts_labels.parquet",
+                "--transactions",
+                "data_csv/transactions.parquet",
+                "--undersample-not-mule",
+                "2000",
+                "--seed",
+                "7"
+            ],
+            "cwd": "${workspaceFolder}/apps/training/Mule",
+            "python": "${workspaceFolder}/apps/training/Mule/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "3. training/Mule", "order": 1 }
+        },
+        {
+            "name": "training/Mule: GraphToken train",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/training/Mule/GraphToken/train.py",
+            "args": ["--config", "configs/train.json"],
+            "cwd": "${workspaceFolder}/apps/training/Mule/GraphToken",
+            "python": "${workspaceFolder}/apps/training/Mule/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "PYTHONPATH": "${workspaceFolder}/apps/training/Mule/GraphToken",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "3. training/Mule", "order": 2 }
+        },
+        {
+            "name": "training/Mule: GraphToken evaluate",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/training/Mule/GraphToken/evaluate.py",
+            "args": [
+                "--checkpoint",
+                "models/best",
+                "--data",
+                "data/test.jsonl"
+            ],
+            "cwd": "${workspaceFolder}/apps/training/Mule/GraphToken",
+            "python": "${workspaceFolder}/apps/training/Mule/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "PYTHONPATH": "${workspaceFolder}/apps/training/Mule/GraphToken",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "3. training/Mule", "order": 3 }
+        },
+        {
+            "name": "training/Mule: pytest",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["-q", "-p", "no:cacheprovider", "GraphToken/tests"],
+            "cwd": "${workspaceFolder}/apps/training/Mule",
+            "python": "${workspaceFolder}/apps/training/Mule/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "3. training/Mule", "order": 4 }
+        },
+        {
+            "name": "training/ATO: ingest",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "patternlab.ato.gnn.stages.ingest",
+            "args": [
+                "--csv",
+                "${workspaceFolder}/apps/BuildingDataSet/OUTPUT/rba-dataset.csv",
+                "--out",
+                "data/store",
+                "--n-rows",
+                "0"
+            ],
+            "cwd": "${workspaceFolder}/apps/training/ATO",
+            "python": "${workspaceFolder}/apps/training/ATO/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "TOKENIZERS_PARALLELISM": "false",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "4. training/ATO", "order": 1 }
+        },
+        {
+            "name": "training/ATO: sample",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "patternlab.ato.gnn.stages.sample",
+            "args": [
+                "--store",
+                "data/store",
+                "--out",
+                "data/sample",
+                "--max-rows",
+                "0",
+                "--n-rows",
+                "2000000",
+                "--targets",
+                "success",
+                "--folds",
+                "5",
+                "--val-size",
+                "0.1",
+                "--split-by",
+                "user",
+                "--seed",
+                "42"
+            ],
+            "cwd": "${workspaceFolder}/apps/training/ATO",
+            "python": "${workspaceFolder}/apps/training/ATO/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "TOKENIZERS_PARALLELISM": "false",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "4. training/ATO", "order": 2 }
+        },
+        {
+            "name": "training/ATO: reorder",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "patternlab.ato.gnn.stages.reorder",
+            "args": [
+                "--store",
+                "data/store",
+                "--out",
+                "data/reorder",
+                "--max-rows",
+                "0",
+                "--mid-end-fraction",
+                "0.7",
+                "--middle-start",
+                "0.34",
+                "--end-gap-hours",
+                "1",
+                "72",
+                "--dormant-gap-days",
+                "1",
+                "30",
+                "--seed",
+                "42"
+            ],
+            "cwd": "${workspaceFolder}/apps/training/ATO",
+            "python": "${workspaceFolder}/apps/training/ATO/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "TOKENIZERS_PARALLELISM": "false",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "4. training/ATO", "order": 3 }
+        },
+        {
+            "name": "training/ATO: context",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "patternlab.ato.gnn.stages.context",
+            "args": [
+                "--store",
+                "data/store",
+                "--sample",
+                "data/sample",
+                "--out",
+                "data/context",
+                "--reorder",
+                "--overrides",
+                "data/reorder/overrides.parquet",
+                "--window-days",
+                "14",
+                "--own-window-days",
+                "90",
+                "--global-window-days",
+                "30",
+                "--link-types",
+                "ip",
+                "ua",
+                "--max-history",
+                "64",
+                "--max-link-per-entity",
+                "8",
+                "--max-neighbor-accounts",
+                "16",
+                "--max-neighbor-history",
+                "8",
+                "--max-nodes",
+                "256",
+                "--chunk-size",
+                "50000"
+            ],
+            "cwd": "${workspaceFolder}/apps/training/ATO",
+            "python": "${workspaceFolder}/apps/training/ATO/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "TOKENIZERS_PARALLELISM": "false",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "4. training/ATO", "order": 4 }
+        },
+        {
+            "name": "training/ATO: export JSONL",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "tools.split_jsonl",
+            "args": [
+                "--folds",
+                "0",
+                "--negatives",
+                "2000",
+                "--instructions",
+                "all"
+            ],
+            "cwd": "${workspaceFolder}/apps/training/ATO",
+            "python": "${workspaceFolder}/apps/training/ATO/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "4. training/ATO", "order": 5 }
+        },
+        {
+            "name": "training/ATO: train",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/training/ATO/train.py",
+            "args": ["--folds", "0", "--set", "training.num_workers=8"],
+            "cwd": "${workspaceFolder}/apps/training/ATO",
+            "python": "${workspaceFolder}/apps/training/ATO/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "TOKENIZERS_PARALLELISM": "false",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "4. training/ATO", "order": 6 }
+        },
+        {
+            "name": "training/ATO: evaluate",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/training/ATO/evaluate.py",
+            "args": ["--folds", "0", "--set", "training.num_workers=8"],
+            "cwd": "${workspaceFolder}/apps/training/ATO",
+            "python": "${workspaceFolder}/apps/training/ATO/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "TOKENIZERS_PARALLELISM": "false",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "4. training/ATO", "order": 7 }
+        },
+        {
+            "name": "training/ATO: pytest",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["-q", "-p", "no:cacheprovider", "tests"],
+            "cwd": "${workspaceFolder}/apps/training/ATO",
+            "python": "${workspaceFolder}/apps/training/ATO/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "4. training/ATO", "order": 8 }
+        },
+        {
+            "name": "inference: ATO pipeline",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/inference/ato/inference/pipeline.py",
+            "cwd": "${workspaceFolder}/apps/inference",
+            "python": "${workspaceFolder}/apps/inference/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/inference.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "PYTHONPATH": "${workspaceFolder}/apps/inference/ato",
+                "TOKENIZERS_PARALLELISM": "false",
+                "CUDA_VISIBLE_DEVICES": "",
+                "ATO_SCHEMA": "${workspaceFolder}/apps/inference/cron/schema.sql",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/inference.env"
+            },
+            "presentation": { "group": "5. inference", "order": 1 }
+        },
+        {
+            "name": "inference: cron batch (intent, mule, sequence, motif)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/inference/cron/batch.py",
+            "cwd": "${workspaceFolder}/apps/inference",
+            "python": "${workspaceFolder}/apps/inference/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/inference.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "subProcess": true,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "PYTHONPATH": "${workspaceFolder}/apps/inference/intent",
+                "INFERENCE_SCHEMA": "${workspaceFolder}/apps/inference/cron/schema.sql",
+                "CUDA_VISIBLE_DEVICES": "",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/inference.env"
+            },
+            "presentation": { "group": "5. inference", "order": 2 }
+        },
+        {
+            "name": "inference: intent pipeline",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/inference/intent/inference/pipeline.py",
+            "cwd": "${workspaceFolder}/apps/inference/intent",
+            "python": "${workspaceFolder}/apps/inference/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/inference.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "PYTHONPATH": "${workspaceFolder}/apps/inference/intent",
+                "INFERENCE_SCHEMA": "${workspaceFolder}/apps/inference/cron/schema.sql",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/inference.env"
+            },
+            "presentation": { "group": "5. inference", "order": 3 }
+        },
+        {
+            "name": "inference: mule score (existing batch)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/inference/mule/score.py",
+            "args": [
+                "--batch-file",
+                "${input:inferenceBatchFile}",
+                "--history-file",
+                "${input:inferenceHistoryFile}",
+                "--batch-id",
+                "${input:inferenceBatchId}"
+            ],
+            "cwd": "${workspaceFolder}/apps/inference",
+            "python": "${workspaceFolder}/apps/inference/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/inference.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "INFERENCE_SCHEMA": "${workspaceFolder}/apps/inference/cron/schema.sql",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/inference.env"
+            },
+            "presentation": { "group": "5. inference", "order": 4 }
+        },
+        {
+            "name": "inference: sequence score (existing batch)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/inference/sequence/score.py",
+            "args": [
+                "--batch-file",
+                "${input:inferenceBatchFile}",
+                "--history-file",
+                "${input:inferenceHistoryFile}",
+                "--batch-id",
+                "${input:inferenceBatchId}"
+            ],
+            "cwd": "${workspaceFolder}/apps/inference",
+            "python": "${workspaceFolder}/apps/inference/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/inference.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "INFERENCE_SCHEMA": "${workspaceFolder}/apps/inference/cron/schema.sql",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/inference.env"
+            },
+            "presentation": { "group": "5. inference", "order": 5 }
+        },
+        {
+            "name": "inference: pytest",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": [
+                "-q",
+                "-p",
+                "no:cacheprovider",
+                "tests",
+                "contract",
+                "motif",
+                "ato/tests"
+            ],
+            "cwd": "${workspaceFolder}/apps/inference",
+            "python": "${workspaceFolder}/apps/inference/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/inference.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "5. inference", "order": 6 }
+        },
+        {
+            "name": "benchmark: prepare cache",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "common.prepare",
+            "cwd": "${workspaceFolder}/apps/benchmark",
+            "python": "${workspaceFolder}/apps/benchmark/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/benchmark.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "6. benchmark", "order": 1 }
+        },
+        {
+            "name": "benchmark: AML",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "AML.run",
+            "cwd": "${workspaceFolder}/apps/benchmark",
+            "python": "${workspaceFolder}/apps/benchmark/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/benchmark.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "6. benchmark", "order": 2 }
+        },
+        {
+            "name": "benchmark: Mule",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "Mule.run",
+            "cwd": "${workspaceFolder}/apps/benchmark",
+            "python": "${workspaceFolder}/apps/benchmark/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/benchmark.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "6. benchmark", "order": 3 }
+        },
+        {
+            "name": "benchmark: ATO",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "ATO.run",
+            "cwd": "${workspaceFolder}/apps/benchmark",
+            "python": "${workspaceFolder}/apps/benchmark/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/benchmark.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "6. benchmark", "order": 4 }
+        },
+        {
+            "name": "benchmark: sequence (AML + Mule)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "Seq.run",
+            "args": ["--task", "aml,mule"],
+            "cwd": "${workspaceFolder}/apps/benchmark",
+            "python": "${workspaceFolder}/apps/benchmark/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/benchmark.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "6. benchmark", "order": 5 }
+        },
+        {
+            "name": "benchmark: sequence (ATO)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "Seq.run",
+            "args": ["--task", "ato"],
+            "cwd": "${workspaceFolder}/apps/benchmark",
+            "python": "${workspaceFolder}/apps/benchmark/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/benchmark.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "6. benchmark", "order": 6 }
+        },
+        {
+            "name": "dev: current file",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "cwd": "${fileDirname}",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "7. dev", "order": 1 }
+        },
+        {
+            "name": "dev: pytest packages",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["-q", "-p", "no:cacheprovider", "packages"],
+            "cwd": "${workspaceFolder}",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": { "PYTHONUNBUFFERED": "1" },
+            "presentation": { "group": "7. dev", "order": 2 }
+        },
+        {
+            "name": "dev: AML ETL (live packages)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "patternlab.aml.etl",
+            "args": ["--nrows", "20000", "--jsonl", "ETL/data/sample.jsonl"],
+            "cwd": "${workspaceFolder}/apps/training/AML",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "envFile": "${workspaceFolder}/env/training.env",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1",
+                "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
+            },
+            "presentation": { "group": "7. dev", "order": 3 }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "inferenceBatchFile",
+            "type": "promptString",
+            "description": "batch.pkl written by cron/batch.py (under INFERENCE_WORKDIR)",
+            "default": "/tmp/inference-batch/batch.pkl"
+        },
+        {
+            "id": "inferenceHistoryFile",
+            "type": "promptString",
+            "description": "combined.pkl (batch plus history) written next to batch.pkl",
+            "default": "/tmp/inference-batch/combined.pkl"
+        },
+        {
+            "id": "inferenceBatchId",
+            "type": "promptString",
+            "description": "inference_batch id already stored in Postgres",
+            "default": "1"
+        }
+    ]
+}

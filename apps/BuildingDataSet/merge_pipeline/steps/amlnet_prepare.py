@@ -10,13 +10,10 @@ Amounts are converted to OMR unless the file is a Thawani export (already OMR).
 AMLNet has no mule labels: every account gets is_mule = null (unknown), never 0.
 """
 
-import polars as pl
-
 import config
+import polars as pl
 from common.io import write
 from common.schema import (
-    # ACCOUNT_FEATURES,
-    # ACCOUNT_LABELS,
     TXN_FEATURES,
     TXN_LABELS,
     conform,
@@ -139,50 +136,11 @@ def main() -> None:
         TXN_LABELS,
     )
 
-    # # Every account seen on either side, with its first transaction and
-    # # whether it took part in a laundering transaction.
-    # ends = (
-    #     pl.concat(
-    #         [
-    #             df.select(
-    #                 orig.alias("account_id"), "txn_timestamp", laundering.alias("ml")
-    #             ),
-    #             df.select(
-    #                 dest.alias("account_id"), "txn_timestamp", laundering.alias("ml")
-    #             ),
-    #         ]
-    #     )
-    #     .group_by("account_id")
-    #     .agg(
-    #         pl.col("txn_timestamp").min().alias("first_seen_time"),
-    #         pl.col("ml").any().alias("in_laundering_txn"),
-    #     )
-    # )
-    # accounts = conform(
-    #     ends,
-    #     {
-    #         "account_id": pl.col("account_id"),
-    #         "partner": pl.lit(config.AMLNET_PARTNER),
-    #         "account_type": account_type(pl.col("account_id")),
-    #         "first_seen_time": pl.col("first_seen_time"),
-    #     },
-    #     ACCOUNT_FEATURES,
-    # )
-    # account_labels = conform(
-    #     ends,
-    #     {
-    #         "account_id": pl.col("account_id"),
-    #         "partner": pl.lit(config.AMLNET_PARTNER),
-    #         "in_laundering_txn": pl.col("in_laundering_txn"),
-    #     },
-    #     ACCOUNT_LABELS,
-    # )
+
 
     out = config.AMLNET_STAGING
     write(txns, out / config.TXNS)
     write(labels, out / config.TXN_LABELS)
-    # write(accounts, out / config.ACCOUNTS)
-    # write(account_labels, out / config.ACCOUNT_LABELS)
     print(labels.group_by("typology").len().sort("len", descending=True))
 
 
