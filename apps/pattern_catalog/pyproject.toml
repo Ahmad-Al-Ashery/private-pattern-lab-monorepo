@@ -1,0 +1,14 @@
+[project]
+name = "pattern_catalog"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["patternlab-pattern-index[fetch,embed,rerank,cluster]", "python-dotenv==1.2.4"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv.sources]
+patternlab-pattern-index = { path = "../../packages/pattern_index", editable = true }
+
+[tool.uv]
+package = false

@@ -62,6 +62,7 @@ apps/inference/mule/ETL/
 apps/inference/mule/GraphToken/data/
 apps/benchmark/*/results/**/*.parquet
 apps/benchmark/*/results/**/*.pt
+apps/pattern_catalog/output/lancedb/
 
 # ---- model weights (Hugging Face Hub holds the released ones)
 *.pt

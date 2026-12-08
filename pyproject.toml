@@ -3,7 +3,7 @@
 # and it pins package releases (git tags <package>-vX.Y.Z on the remote).
 [project]
 name = "pattern-lab-monorepo"
-version = "0.0.0"
+version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
     "patternlab-aml-etl[llm]",
@@ -13,6 +13,7 @@ dependencies = [
     "patternlab-ato-gnn[plot]",
     "patternlab-ato-graphtoken",
     "patternlab-sequence",
+    "patternlab-pattern-index[fetch,embed,rerank,cluster]",
 ]
 
 [dependency-groups]
@@ -33,6 +34,7 @@ patternlab-mule-graphtoken = { workspace = true }
 patternlab-ato-gnn = { workspace = true }
 patternlab-ato-graphtoken = { workspace = true }
 patternlab-sequence = { workspace = true }
+patternlab-pattern-index = { workspace = true }
 
 [tool.pytest.ini_options]
 testpaths = ["packages"]

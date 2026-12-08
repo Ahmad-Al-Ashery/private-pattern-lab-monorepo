@@ -1,0 +1,31 @@
+[project]
+name = "patternlab-pattern-index"
+version = "0.1.0"
+description = "Shared pattern embedding, deduplication, similarity search and category placement for Pattern Lab apps."
+requires-python = ">=3.11"
+dependencies = [
+    "igraph>=0.11",
+    "lancedb>=0.42.1",
+    "leidenalg>=0.10",
+    "numpy>=2.4.6",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "polars>=2.2.0",
+    "pyarrow>=26.0.1",
+]
+
+[project.optional-dependencies]
+fetch = ["google-auth[requests]>=2.63.2"]
+embed = ["sentence-transformers>=5.0"]
+# cross-encoder and NLI gates (CrossEncoder lives in sentence-transformers)
+rerank = ["sentence-transformers>=5.0"]
+# unlabeled clustering: UMAP -> HDBSCAN, agglomerative
+cluster = ["umap-learn>=0.5.7", "scikit-learn>=1.5"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Namespace package: no patternlab/__init__.py and no patternlab/<domain>/__init__.py.
+[tool.hatch.build.targets.wheel]
+packages = ["src/patternlab"]

@@ -740,6 +740,425 @@
                 "PATTERNLAB_ENV_FILE": "${workspaceFolder}/env/training.env"
             },
             "presentation": { "group": "7. dev", "order": 3 }
+        },
+        {
+            "name": "pattern_catalog: fetch",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "fetch"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 1
+            }
+        },
+        {
+            "name": "pattern_catalog: load (steps 1-2)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "load",
+                "--skip-fetch"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 2
+            }
+        },
+        {
+            "name": "pattern_catalog: embed (steps 1-3)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "embed",
+                "--skip-fetch",
+                "--device",
+                "cuda"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 3
+            }
+        },
+        {
+            "name": "pattern_catalog: sample-pairs (unrelated + related bands)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "sample-pairs",
+                "--skip-fetch",
+                "--device",
+                "cuda"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 4
+            }
+        },
+        {
+            "name": "pattern_catalog: tune: unrelated pairs -> DEDUPE_THRESHOLD",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "tune",
+                "--relation",
+                "unrelated"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 5
+            }
+        },
+        {
+            "name": "pattern_catalog: tune: related pairs -> DEDUPE_RELATED_THRESHOLD",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "tune",
+                "--relation",
+                "related"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 6
+            }
+        },
+        {
+            "name": "pattern_catalog: taxonomy (pattern_categories.yaml v3)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "taxonomy",
+                "--skip-fetch"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 7
+            }
+        },
+        {
+            "name": "pattern_catalog: list gates + clusterers",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "--list-gates"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 8
+            }
+        },
+        {
+            "name": "pattern_catalog: run: baseline (cosine)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "run",
+                "--skip-fetch",
+                "--device",
+                "cuda",
+                "--dedupe",
+                "baseline"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 10
+            }
+        },
+        {
+            "name": "pattern_catalog: run: all gates",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "run",
+                "--skip-fetch",
+                "--device",
+                "cuda",
+                "--dedupe",
+                "all"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 11
+            }
+        },
+        {
+            "name": "pattern_catalog: run: custom circuit (prompt)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "run",
+                "--skip-fetch",
+                "--device",
+                "cuda",
+                "--dedupe",
+                "${input:pc_circuit}"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 12
+            }
+        },
+        {
+            "name": "pattern_catalog: run: baseline + clustering (all)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "run",
+                "--skip-fetch",
+                "--device",
+                "cuda",
+                "--dedupe",
+                "baseline",
+                "--cluster",
+                "all"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 13
+            }
+        },
+        {
+            "name": "pattern_catalog: run: custom circuit + clusterers (prompt)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "run",
+                "--skip-fetch",
+                "--device",
+                "cuda",
+                "--dedupe",
+                "${input:pc_circuit}",
+                "--cluster",
+                "${input:pc_cluster}"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 14
+            }
+        },
+        {
+            "name": "pattern_catalog: compare: baseline vs each gate vs all",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "compare",
+                "--skip-fetch",
+                "--device",
+                "cuda"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 20
+            }
+        },
+        {
+            "name": "pattern_catalog: compare: custom circuits (prompt, ';'-separated)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "compare",
+                "--skip-fetch",
+                "--device",
+                "cuda",
+                "--dedupe",
+                "${input:pc_circuits}"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 21
+            }
+        },
+        {
+            "name": "pattern_catalog: custom (prompt every arg)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/pattern_catalog/main.py",
+            "args": [
+                "${input:pc_command}",
+                "${input:pc_all}",
+                "--input-dir=${input:pc_input_dir}",
+                "--output-dir=${input:pc_output_dir}",
+                "--env-file=${input:pc_env_file}",
+                "${input:pc_skip_fetch}",
+                "${input:pc_force_fetch}",
+                "--model=${input:pc_model}",
+                "${input:pc_re_embed}",
+                "--batch-size=${input:pc_batch_size}",
+                "${input:pc_device}",
+                "--dedupe=${input:pc_circuits}",
+                "--threshold=${input:pc_threshold}",
+                "--related-threshold=${input:pc_related_threshold}",
+                "--candidate-floor=${input:pc_candidate_floor}",
+                "--leiden-resolution=${input:pc_leiden_resolution}",
+                "--reranker-model=${input:pc_reranker_model}",
+                "--nli-model=${input:pc_nli_model}",
+                "--pair-batch-size=${input:pc_pair_batch_size}",
+                "--samples-per-band=${input:pc_samples_per_band}",
+                "--seed=${input:pc_seed}",
+                "--labels=${input:pc_labels}",
+                "--min-precision=${input:pc_min_precision}",
+                "--relation=${input:pc_relation}",
+                "--k=${input:pc_k}",
+                "--min-confidence=${input:pc_min_confidence}",
+                "${input:pc_include_related}",
+                "--cluster=${input:pc_cluster}",
+                "--library-tag=${input:pc_library_tag}",
+                "${input:pc_verbose}"
+            ],
+            "cwd": "${workspaceFolder}/apps/pattern_catalog",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 30
+            }
+        },
+        {
+            "name": "pattern_catalog: pytest (pattern_index)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": [
+                "packages/pattern_index/tests",
+                "-q"
+            ],
+            "cwd": "${workspaceFolder}",
+            "python": "${workspaceFolder}/apps/pattern_catalog/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "presentation": {
+                "group": "8. pattern_catalog",
+                "order": 40
+            }
         }
     ],
     "inputs": [
@@ -760,6 +1179,306 @@
             "type": "promptString",
             "description": "inference_batch id already stored in Postgres",
             "default": "1"
+        },
+        {
+            "id": "pc_command",
+            "type": "pickString",
+            "description": "pattern_catalog: command",
+            "options": [
+                "run",
+                "compare",
+                "fetch",
+                "load",
+                "embed",
+                "sample-pairs",
+                "tune",
+                "taxonomy"
+            ],
+            "default": "run"
+        },
+        {
+            "id": "pc_all",
+            "type": "pickString",
+            "description": "--all: use all 12 sources (default: v3 catalogue only)",
+            "options": [
+                {
+                    "label": "no (v3 only)",
+                    "value": ""
+                },
+                {
+                    "label": "yes (--all)",
+                    "value": "--all"
+                }
+            ],
+            "default": ""
+        },
+        {
+            "id": "pc_input_dir",
+            "type": "promptString",
+            "description": "--input-dir (relative to apps/pattern_catalog)",
+            "default": "input"
+        },
+        {
+            "id": "pc_output_dir",
+            "type": "promptString",
+            "description": "--output-dir (relative to apps/pattern_catalog)",
+            "default": "output"
+        },
+        {
+            "id": "pc_env_file",
+            "type": "promptString",
+            "description": "--env-file (relative to apps/pattern_catalog)",
+            "default": "../../env/pattern_catalog.env"
+        },
+        {
+            "id": "pc_skip_fetch",
+            "type": "pickString",
+            "description": "--skip-fetch: never download; inputs must exist",
+            "options": [
+                {
+                    "label": "no",
+                    "value": ""
+                },
+                {
+                    "label": "yes (--skip-fetch)",
+                    "value": "--skip-fetch"
+                }
+            ],
+            "default": ""
+        },
+        {
+            "id": "pc_force_fetch",
+            "type": "pickString",
+            "description": "--force-fetch: download every input again",
+            "options": [
+                {
+                    "label": "no",
+                    "value": ""
+                },
+                {
+                    "label": "yes (--force-fetch)",
+                    "value": "--force-fetch"
+                }
+            ],
+            "default": ""
+        },
+        {
+            "id": "pc_model",
+            "type": "promptString",
+            "description": "--model (leave blank to use EMBEDDING_MODEL from the env file)",
+            "default": ""
+        },
+        {
+            "id": "pc_re_embed",
+            "type": "pickString",
+            "description": "--re-embed: ignore the embeddings cache",
+            "options": [
+                {
+                    "label": "no",
+                    "value": ""
+                },
+                {
+                    "label": "yes (--re-embed)",
+                    "value": "--re-embed"
+                }
+            ],
+            "default": ""
+        },
+        {
+            "id": "pc_batch_size",
+            "type": "promptString",
+            "description": "--batch-size (clear to use the package default)",
+            "default": "64"
+        },
+        {
+            "id": "pc_device",
+            "type": "pickString",
+            "description": "--device",
+            "options": [
+                {
+                    "label": "auto (EMBEDDING_DEVICE or sentence-transformers default)",
+                    "value": ""
+                },
+                {
+                    "label": "cpu",
+                    "value": "--device=cpu"
+                },
+                {
+                    "label": "cuda",
+                    "value": "--device=cuda"
+                },
+                {
+                    "label": "mps",
+                    "value": "--device=mps"
+                }
+            ],
+            "default": "--device=cuda"
+        },
+        {
+            "id": "pc_circuit",
+            "type": "promptString",
+            "description": "--dedupe: one circuit of gates joined by & (series) and | (parallel); presets: baseline, all",
+            "default": "cosine & mutual_knn(k=10) & (cross_encoder | nli)"
+        },
+        {
+            "id": "pc_circuits",
+            "type": "promptString",
+            "description": "--dedupe: circuits separated by ';' (compare runs each; run takes one). Clear for DEDUPE_CIRCUIT / the default compare set",
+            "default": "baseline; cosine & mutual_knn; cosine & cross_encoder; cosine & nli; all"
+        },
+        {
+            "id": "pc_threshold",
+            "type": "promptString",
+            "description": "--threshold: cosine gate t (clear to use DEDUPE_THRESHOLD)",
+            "default": "0.90"
+        },
+        {
+            "id": "pc_related_threshold",
+            "type": "promptString",
+            "description": "--related-threshold: cosine t for v3 parent/child + sibling pairs (clear to use DEDUPE_RELATED_THRESHOLD)",
+            "default": "0.95"
+        },
+        {
+            "id": "pc_candidate_floor",
+            "type": "promptString",
+            "description": "--candidate-floor: loosest cosine for a candidate pair / lowest score in dedupe_log.csv",
+            "default": "0.80"
+        },
+        {
+            "id": "pc_leiden_resolution",
+            "type": "promptString",
+            "description": "--leiden-resolution: higher = smaller duplicate groups",
+            "default": "1.0"
+        },
+        {
+            "id": "pc_reranker_model",
+            "type": "promptString",
+            "description": "--reranker-model for the cross_encoder gate (clear to use RERANKER_MODEL)",
+            "default": "BAAI/bge-reranker-base"
+        },
+        {
+            "id": "pc_nli_model",
+            "type": "promptString",
+            "description": "--nli-model for the nli gate (clear to use NLI_MODEL)",
+            "default": "cross-encoder/nli-deberta-v3-base"
+        },
+        {
+            "id": "pc_pair_batch_size",
+            "type": "promptString",
+            "description": "--pair-batch-size: cross-encoder / NLI batch size",
+            "default": "32"
+        },
+        {
+            "id": "pc_samples_per_band",
+            "type": "promptString",
+            "description": "--samples-per-band (sample-pairs)",
+            "default": "30"
+        },
+        {
+            "id": "pc_seed",
+            "type": "promptString",
+            "description": "--seed: sample-pairs, Leiden and UMAP",
+            "default": "42"
+        },
+        {
+            "id": "pc_labels",
+            "type": "promptString",
+            "description": "--labels: labelled CSV for tune (relative to apps/pattern_catalog)",
+            "default": "output/dedupe_samples.csv"
+        },
+        {
+            "id": "pc_min_precision",
+            "type": "promptString",
+            "description": "--min-precision: dup rate a band needs in tune",
+            "default": "0.9"
+        },
+        {
+            "id": "pc_relation",
+            "type": "pickString",
+            "description": "--relation: which pairs tune reads",
+            "options": [
+                "unrelated",
+                "related"
+            ],
+            "default": "unrelated"
+        },
+        {
+            "id": "pc_k",
+            "type": "promptString",
+            "description": "--k: nearest v3 rows that vote (clear to use CATEGORY_KNN_K)",
+            "default": "5"
+        },
+        {
+            "id": "pc_min_confidence",
+            "type": "promptString",
+            "description": "--min-confidence: below this -> review queue (clear to use CATEGORY_MIN_CONFIDENCE)",
+            "default": "0.6"
+        },
+        {
+            "id": "pc_include_related",
+            "type": "pickString",
+            "description": "--include-related: let a v3 row's relatives and duplicates vote for it",
+            "options": [
+                {
+                    "label": "no (leave-one-out excludes them)",
+                    "value": ""
+                },
+                {
+                    "label": "yes (--include-related)",
+                    "value": "--include-related"
+                }
+            ],
+            "default": ""
+        },
+        {
+            "id": "pc_cluster",
+            "type": "pickString",
+            "description": "--cluster: unlabeled clustering",
+            "options": [
+                {
+                    "label": "none",
+                    "value": "none"
+                },
+                {
+                    "label": "all",
+                    "value": "all"
+                },
+                {
+                    "label": "umap_hdbscan",
+                    "value": "umap_hdbscan"
+                },
+                {
+                    "label": "agglomerative",
+                    "value": "agglomerative"
+                },
+                {
+                    "label": "env (CLUSTERERS)",
+                    "value": ""
+                }
+            ],
+            "default": "none"
+        },
+        {
+            "id": "pc_library_tag",
+            "type": "promptString",
+            "description": "--library-tag (clear to use LIBRARY_TAG)",
+            "default": "v0.1"
+        },
+        {
+            "id": "pc_verbose",
+            "type": "pickString",
+            "description": "--verbose: debug logging",
+            "options": [
+                {
+                    "label": "no",
+                    "value": ""
+                },
+                {
+                    "label": "yes (--verbose)",
+                    "value": "--verbose"
+                }
+            ],
+            "default": ""
         }
     ]
 }

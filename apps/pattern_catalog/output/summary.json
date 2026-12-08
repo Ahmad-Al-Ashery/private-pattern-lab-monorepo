@@ -1,0 +1,156 @@
+{
+  "patterns_path": "/home/hack/Desktop/Delete/10/apps/pattern_catalog/output/patterns.parquet",
+  "library_version": "v0.1-2026-12-08 (lance v6)",
+  "lance_version": 6,
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "dedupe": {
+    "circuit": "cosine",
+    "threshold": 0.9,
+    "related_threshold": 0.95,
+    "candidate_floor": 0.8,
+    "grouping": "leiden + medoid",
+    "leiden_resolution": 1.0,
+    "reranker_model": "BAAI/bge-reranker-base",
+    "nli_model": "cross-encoder/nli-deberta-v3-base"
+  },
+  "categorize": {
+    "level": "v3 Category",
+    "knn_k": 5,
+    "min_confidence": 0.6,
+    "exclude_related": true
+  },
+  "clusterers": "none",
+  "counts": {
+    "total": 1637,
+    "unique": 1614,
+    "duplicate_rows": 23,
+    "duplicate_groups": 21,
+    "dup_pairs": 24,
+    "related_dup_pairs": 0,
+    "v3_checked": 1637,
+    "loo_agreement_pct": 19.6,
+    "confident_rows": 78,
+    "confident_agreement_pct": 64.1,
+    "knn_rows": 0,
+    "auto_placed": 50,
+    "auto_placed_pct": 3.1,
+    "needs_review": 1587,
+    "median_confidence": 0.3193
+  },
+  "per_source": [
+    {
+      "source": "v3",
+      "rows": 1637,
+      "duplicates": 23,
+      "needs_review": 1587
+    }
+  ],
+  "per_family": [
+    {
+      "family": "Account takeover and identity",
+      "categories": 3,
+      "patterns": 77,
+      "agreement": 0.026,
+      "auto_placed": 0.0
+    },
+    {
+      "family": "Agent, branch and insider",
+      "categories": 2,
+      "patterns": 54,
+      "agreement": 0.167,
+      "auto_placed": 0.0
+    },
+    {
+      "family": "Business and corporate fraud",
+      "categories": 14,
+      "patterns": 40,
+      "agreement": 0.1,
+      "auto_placed": 0.0
+    },
+    {
+      "family": "Cross-cutting gaps (tax, TF, sanctions, BEC, cheque, elder, telecom)",
+      "categories": 2,
+      "patterns": 79,
+      "agreement": 0.089,
+      "auto_placed": 0.0
+    },
+    {
+      "family": "Insider and employee fraud",
+      "categories": 2,
+      "patterns": 61,
+      "agreement": 0.475,
+      "auto_placed": 0.066
+    },
+    {
+      "family": "Insurance, government and healthcare",
+      "categories": 11,
+      "patterns": 48,
+      "agreement": 0.042,
+      "auto_placed": 0.0
+    },
+    {
+      "family": "Lending, credit and trade finance",
+      "categories": 11,
+      "patterns": 107,
+      "agreement": 0.178,
+      "auto_placed": 0.037
+    },
+    {
+      "family": "Markets and corporate fraud",
+      "categories": 6,
+      "patterns": 102,
+      "agreement": 0.206,
+      "auto_placed": 0.0
+    },
+    {
+      "family": "Merchant and e-commerce",
+      "categories": 5,
+      "patterns": 154,
+      "agreement": 0.253,
+      "auto_placed": 0.026
+    },
+    {
+      "family": "Money laundering and illicit finance",
+      "categories": 26,
+      "patterns": 348,
+      "agreement": 0.052,
+      "auto_placed": 0.0
+    },
+    {
+      "family": "Payments: UPI, cards, ATM, wallets",
+      "categories": 16,
+      "patterns": 247,
+      "agreement": 0.142,
+      "auto_placed": 0.004
+    },
+    {
+      "family": "Regional: US and GCC",
+      "categories": 1,
+      "patterns": 38,
+      "agreement": 0.184,
+      "auto_placed": 0.0
+    },
+    {
+      "family": "Scams (authorised push payment)",
+      "categories": 3,
+      "patterns": 108,
+      "agreement": 0.222,
+      "auto_placed": 0.009
+    },
+    {
+      "family": "Textbook and behavioural analytics",
+      "categories": 1,
+      "patterns": 134,
+      "agreement": 0.687,
+      "auto_placed": 0.261
+    },
+    {
+      "family": "Trade and commerce fraud",
+      "categories": 5,
+      "patterns": 40,
+      "agreement": 0.325,
+      "auto_placed": 0.025
+    }
+  ],
+  "clusters": []
+}
