@@ -1,0 +1,24 @@
+# Laundering-pattern discovery on one customer's transactions (PRD row 8).
+# Packages come from the LIVE source in packages/ (path + editable), not from release tags,
+# because they are still in development. Benchmark code (apps/benchmark/common) is put on
+# PYTHONPATH by run.sh and tests/conftest.py; it is not a package.
+[project]
+name = "discovery"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "patternlab-aml-etl",
+    "numpy>=2.5",
+    "polars>=2.1",
+    "pyarrow>=24",
+    "pyyaml>=6",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv.sources]
+patternlab-aml-etl = { path = "../../packages/aml-etl", editable = true }
+
+[tool.uv]
+package = false

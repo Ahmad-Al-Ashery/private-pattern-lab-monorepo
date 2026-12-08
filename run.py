@@ -6,7 +6,7 @@ python run.py test [project ...]            -> pytest in each project's environm
 python run.py <project> <command ...>       -> run a command in that project (cwd = project folder)
 
 Projects: dev (live source of packages/*), training/AML, training/Mule, training/ATO,
-inference, benchmark, BuildingDataSet. env/<app>.env is exported first when it exists.
+inference, benchmark, BuildingDataSet, discovery. env/<app>.env is exported first when it exists.
 
 Examples:
     python run.py training/Mule ./run.sh
@@ -30,6 +30,7 @@ PROJECTS = {
     "inference": ROOT / "apps/inference",
     "benchmark": ROOT / "apps/benchmark",
     "BuildingDataSet": ROOT / "apps/BuildingDataSet",
+    "discovery": ROOT / "apps/discovery",
 }
 # Test folders per project, relative to the project folder.
 TESTS = {
@@ -38,6 +39,7 @@ TESTS = {
     "training/Mule": ["GraphToken/tests"],
     "training/ATO": ["tests"],
     "inference": ["tests", "contract", "motif", "ato/tests"],
+    "discovery": ["tests"],
 }
 
 

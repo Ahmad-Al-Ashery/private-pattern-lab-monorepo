@@ -85,3 +85,10 @@ compile_commands.json
 
 # ---- third-party checkouts fetched by scripts
 apps/inference/llama.cpp/
+
+# ---- apps/discovery: customer-derived output and build artefacts never go to git
+apps/discovery/runs/
+apps/discovery/.build/
+apps/discovery/vpn.cert
+apps/discovery/.env
+apps/discovery/vpn.env

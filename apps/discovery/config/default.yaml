@@ -1,0 +1,89 @@
+# Saved run config (PRD: "a saved run config so the same run can be repeated with one command").
+# The same file on the same data window gives the same ranking and the same top 3.
+# run.sh copies it into the run folder on the server and next to the downloaded report.
+
+window:
+  year: 2025            # null = the current year
+  quarter: 1            # 1 = 1 Jan 00:00:00 up to and including 31 Mar 23:59:59.999
+  timezone: UTC
+
+extract:
+  table: default.transactions
+  final: auto           # auto = use FINAL only for Replacing*/Collapsing* engines
+  order_by: "txn_timestamp DESC"
+  # Throttle ClickHouse so the export never competes with the server's real work.
+  settings:
+    max_threads: 2
+    priority: 10                          # lower priority than default queries (0)
+    max_memory_usage: 4000000000          # 4 GB
+    max_bytes_before_external_sort: 1000000000
+    max_bytes_before_external_group_by: 1000000000
+    max_execution_time: 7200
+
+# hex(HMAC_SHA256(value, HASH_SECRET)) for each of these columns that exists in the table.
+# HASH_COLUMNS in env/discovery.env replaces this list when set.
+hash_columns:
+  # asked for
+  - id
+  - customer_id
+  - primary_account_number
+  - merchant_name
+  - customer_name
+  - payer_name
+  - payer_account_number
+  - payee_name
+  - payee_account_number
+  - payee_account_type
+  # added for the PRD rule "no raw account numbers or PII in any output"
+  - account_id
+  - counter_account_number
+  - wallet_id
+  - card_acceptor_id
+  - ip_address
+
+# Preflight stops when a column matching this pattern is neither hashed nor listed in
+# KEEP_COLUMNS (env), so new PII columns cannot slip through unnoticed.
+pii_pattern: "name|account|number|pan|iban|phone|mobile|msisdn|email|national|passport|address|ip_address|card"
+
+mapping:
+  keep_status: []       # e.g. [SUCCESS]; empty = keep every txn_status
+
+# Structuring bands in the customer's currency. "auto" derives them from the data
+# (reporting line = 99th percentile amount, sequence band from half of it). Set numbers once the customer's reporting
+# threshold is known, e.g. {reporting: 10000, split_low: 8500, split_high: 9950, sequence_low: 2000}.
+cash_bands: auto
+
+gate:
+  frac: 0.005           # share of transactions sent to shape matching
+  min_seeds: 50
+  max_seeds: 4000       # one seed per sending account, best first
+  weights:
+    pass_through_amount_7d: 1.5
+    amount: 0.5
+    pass_through_7d: 1.0
+    dst_pass_through_7d: 1.0
+    fan_out_7d: 1.0
+    fan_in_7d: 1.0
+    structuring: 1.0
+    velocity_7d: 0.5
+    relative_size_30d: 0.5
+
+iso:
+  window_before_days: 14
+  window_after_days: 7
+  hop1_children: 6
+  hop2_children: 3
+  max_nodes: 24
+  subsets_per_size: 96
+  max_distance: 0.10    # 0 = exact topology match
+
+rank:
+  top_k: 10             # candidates in the report (PRD: 3 to 10)
+  min_accounts: 5       # PRD: each evidence file names at least 5 accounts
+  merge_overlap: 2      # seeds of the same shape sharing >= this many accounts are one candidate
+  examples_per_candidate: 12
+  shape_weight:         # generic shapes rank a little lower
+    chain: 0.7
+    tree: 0.85
+
+seed: 7

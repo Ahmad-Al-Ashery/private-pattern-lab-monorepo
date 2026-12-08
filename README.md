@@ -18,6 +18,7 @@ apps/
   training/ATO     ato-gnn stages -> GraphToken (ATO) own env + lock
   inference        cron: ATO, intent, mule, sequence, motif (CPU torch)
   benchmark        baselines on the BuildingDataSet parquets
+  discovery        customer laundering-pattern discovery (VPN -> ClickHouse -> K8s Job -> report.md); live packages/ source
 env/               <app>.env.example (tracked); <app>.env (yours, git-ignored)
 pyproject.toml     "dev" workspace: live, editable source of packages/*, no pins
 run.py             run / sync / test any project in its own environment
@@ -47,6 +48,7 @@ python run.py training/AML ./GraphToken/run.sh
 python run.py training/ATO ./run.sh                                    # CSV from BuildingDataSet/OUTPUT
 python run.py inference ./cron/run.sh
 python run.py benchmark ./run_all.sh
+apps/discovery/run.sh --dry-run                                       # then apps/discovery/run.sh; see apps/discovery/README.md
 python run.py BuildingDataSet python merge_pipeline/...                # see apps/BuildingDataSet/README.md
 ```
 

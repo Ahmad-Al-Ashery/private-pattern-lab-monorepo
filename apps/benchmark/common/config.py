@@ -6,18 +6,21 @@ task's ``results/``). The parquet inputs in ``BuildingDataSet/OUTPUT`` are only 
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
 BENCH_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BENCH_DIR.parent
-DATA_DIR = REPO_DIR / "BuildingDataSet" / "OUTPUT"
+# Both can be pointed elsewhere (apps/discovery runs the same code on a customer extract).
+# Read once at import, so set them before importing anything from common.
+DATA_DIR = Path(os.environ.get("BENCHMARK_DATA_DIR") or REPO_DIR / "BuildingDataSet" / "OUTPUT")
 
 TXN_PATH = DATA_DIR / "transactions.parquet"
 TXN_LABELS_PATH = DATA_DIR / "txn_labels.parquet"
 ACCOUNT_LABELS_PATH = DATA_DIR / "account_labels.parquet"
 
-CACHE_DIR = BENCH_DIR / "cache"
+CACHE_DIR = Path(os.environ.get("BENCHMARK_CACHE_DIR") or BENCH_DIR / "cache")
 TXN_DIR = CACHE_DIR / "txn"          # one .npy per column, rows sorted by time
 EVENT_DIR = CACHE_DIR / "events"     # per-account event stream (CSR by account)
 EDGE_DIR = CACHE_DIR / "edges"       # aggregated payer -> payee pairs
