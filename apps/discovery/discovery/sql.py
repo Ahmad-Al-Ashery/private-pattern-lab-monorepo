@@ -6,6 +6,9 @@ version, including those without an HMAC function:
 
     HMAC(K, m) = SHA256((K' xor opad) || SHA256((K' xor ipad) || m))
 
+An entity column (config ``entity_columns``: where aml-etl takes payer / payee accounts from)
+that is not in ``hash_columns`` stays as it is and gets a hashed copy ``<column>__hmac``.
+
 The two padded keys are derived locally from HASH_SECRET. They are as sensitive as the
 secret, so this module only ever prints SQL to stdout (run.sh pipes it over ssh into
 clickhouse-client's stdin); nothing is written to disk and nothing goes on a command line.
@@ -15,6 +18,8 @@ CLI (reads HASH_SECRET from the environment):
     python -m discovery.sql hmac VALUE          # expected hash, computed in Python
     python -m discovery.sql pii-check --columns FILE
     python -m discovery.sql final --engine NAME # prints 1 when FINAL should be used
+    python -m discovery.sql hourly --engine NAME  # rows per UTC hour, to plan the batches
+    count / extract take --start / --end ('YYYY-MM-DD HH:MM:SS' UTC, end exclusive) for one batch
 """
 
 from __future__ import annotations
@@ -32,7 +37,9 @@ from . import settings
 
 _IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _TABLE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*$")
+_STAMP = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$")
 TEST_VECTOR = "user_123"
+HMAC_COPY = "__hmac"  # <entity column>__hmac: hashed copy of an entity column that is not hashed in place
 
 
 def pads(secret: bytes) -> tuple[str, str]:
@@ -73,15 +80,22 @@ def _table(cfg: dict[str, Any]) -> tuple[str, str, str]:
     return table, db, name
 
 
-def _where(cfg: dict[str, Any]) -> str:
+def _where(cfg: dict[str, Any], batch_start: str | None = None, batch_end: str | None = None) -> str:
     start, end = settings.window(cfg)
     tz = cfg["window"]["timezone"]
     if not re.match(r"^[A-Za-z0-9_/+-]+$", tz):
         raise ValueError(f"bad timezone {tz!r}")
-    return (
+    where = (
         f"txn_timestamp >= toDateTime64('{start}', 3, '{tz}')\n"
         f"  AND txn_timestamp <  toDateTime64('{end}', 3, '{tz}')"
     )
+    for op, v in ((">=", batch_start), ("< ", batch_end)):
+        if v is None:
+            continue
+        if not _STAMP.match(v):
+            raise ValueError(f"bad batch bound {v!r}")
+        where += f"\n  AND txn_timestamp {op} toDateTime64('{v}', 3, 'UTC')"
+    return where
 
 
 def _settings(cfg: dict[str, Any]) -> str:
@@ -115,11 +129,23 @@ def engine_sql(cfg: dict[str, Any]) -> str:
     return f"SELECT engine FROM system.tables WHERE database = '{db}' AND name = '{name}' FORMAT TSV"
 
 
-def count_sql(cfg: dict[str, Any], final: bool = False) -> str:
+def count_sql(cfg: dict[str, Any], final: bool = False, start: str | None = None, end: str | None = None) -> str:
     table, _, _ = _table(cfg)
     fin = " FINAL" if final else ""
     return (
-        f"SELECT count() FROM {table}{fin}\nWHERE {_where(cfg)}\n"
+        f"SELECT count() FROM {table}{fin}\nWHERE {_where(cfg, start, end)}\n"
+        f"SETTINGS {_settings(cfg)}\nFORMAT TSV"
+    )
+
+
+def hourly_sql(cfg: dict[str, Any], final: bool = False) -> str:
+    """Rows per UTC hour of the window (hour start in unix seconds), for discovery.batches plan."""
+
+    table, _, _ = _table(cfg)
+    fin = " FINAL" if final else ""
+    return (
+        f"SELECT toUnixTimestamp(toStartOfHour(txn_timestamp, 'UTC')) AS h, count() AS n\n"
+        f"FROM {table}{fin}\nWHERE {_where(cfg)}\nGROUP BY h ORDER BY h\n"
         f"SETTINGS {_settings(cfg)}\nFORMAT TSV"
     )
 
@@ -129,8 +155,17 @@ def hmac_check_sql(secret: bytes) -> str:
     return f"SELECT {hmac_expr(repr(TEST_VECTOR), ipad, opad)} FORMAT TSV"
 
 
-def extract_sql(cfg: dict[str, Any], columns: list[str], secret: bytes, final: bool = False) -> str:
-    """SELECT * REPLACE (hashed columns) for the configured quarter, as CSVWithNames."""
+def entity_copies(cfg: dict[str, Any], columns: list[str]) -> list[str]:
+    """Entity columns in the table that are not hashed in place, so get a <column>__hmac copy."""
+
+    present, hashed = set(columns), set(cfg["hash_columns"])
+    return [c for c in cfg.get("entity_columns", []) if c in present and c not in hashed]
+
+
+def extract_sql(cfg: dict[str, Any], columns: list[str], secret: bytes, final: bool = False,
+                start: str | None = None, end: str | None = None) -> str:
+    """SELECT * REPLACE (hashed columns), hashed entity copies, for the configured quarter (or one
+    batch of it), as CSVWithNames."""
 
     table, _, _ = _table(cfg)
     ipad, opad = pads(secret)
@@ -140,12 +175,14 @@ def extract_sql(cfg: dict[str, Any], columns: list[str], secret: bytes, final: b
     if hashed:
         parts = ",\n  ".join(f"{hmac_expr(_ident(c), ipad, opad)} AS {_ident(c)}" for c in hashed)
         select = f"SELECT * REPLACE (\n  {parts}\n)"
+    for c in entity_copies(cfg, columns):
+        select += f",\n  {hmac_expr(_ident(c), ipad, opad)} AS {_ident(c + HMAC_COPY)}"
     order = cfg["extract"].get("order_by") or ""
     if order and not re.match(r"^[A-Za-z0-9_ ,]+$", order):
         raise ValueError(f"bad order_by {order!r}")
     fin = " FINAL" if final else ""
     return (
-        f"{select}\nFROM {table}{fin}\nWHERE {_where(cfg)}\n"
+        f"{select}\nFROM {table}{fin}\nWHERE {_where(cfg, start, end)}\n"
         + (f"ORDER BY {order}\n" if order else "")
         + f"SETTINGS {_settings(cfg)}\nFORMAT CSVWithNames"
     )
@@ -176,12 +213,15 @@ def _secret() -> bytes:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="discovery.sql")
-    p.add_argument("what", choices=["schema", "engine", "count", "extract", "hmac-check", "hmac", "pii-check", "final", "window"])
+    p.add_argument("what", choices=["schema", "engine", "count", "extract", "hmac-check", "hmac", "pii-check", "final",
+                                    "window", "hourly"])
     p.add_argument("value", nargs="?")
     p.add_argument("--config")
     p.add_argument("--columns", help="TSV from the 'schema' query (name<TAB>type)")
     p.add_argument("--engine", default="")
     p.add_argument("--redact", action="store_true", help="hide the key pads (for --dry-run)")
+    p.add_argument("--start", help="batch start, 'YYYY-MM-DD HH:MM:SS' UTC (count, extract)")
+    p.add_argument("--end", help="batch end (exclusive), 'YYYY-MM-DD HH:MM:SS' UTC (count, extract)")
     a = p.parse_args(argv)
     cfg = settings.load(a.config)
     final = use_final(cfg, a.engine)
@@ -190,7 +230,9 @@ def main(argv: list[str] | None = None) -> int:
     elif a.what == "engine":
         print(engine_sql(cfg))
     elif a.what == "count":
-        print(count_sql(cfg, final))
+        print(count_sql(cfg, final, a.start, a.end))
+    elif a.what == "hourly":
+        print(hourly_sql(cfg, final))
     elif a.what == "final":
         print(1 if final else 0)
     elif a.what == "window":
@@ -207,8 +249,8 @@ def main(argv: list[str] | None = None) -> int:
             print("columns that look personal but are neither hashed nor in KEEP_COLUMNS: " + ", ".join(bad), file=sys.stderr)
             return 1
     elif a.what == "extract":
-        cols = read_columns(a.columns) or list(cfg["hash_columns"])
-        sql = extract_sql(cfg, cols, _secret(), final)
+        cols = read_columns(a.columns) or [*cfg["hash_columns"], *cfg.get("entity_columns", [])]
+        sql = extract_sql(cfg, cols, _secret(), final, a.start, a.end)
         print(redact(sql) if a.redact else sql)
     return 0
 

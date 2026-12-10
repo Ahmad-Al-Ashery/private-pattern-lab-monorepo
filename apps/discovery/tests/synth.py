@@ -19,6 +19,9 @@ COLUMNS = [
 ]
 HASHED = {"id", "customer_id", "payer_account_number", "payer_name", "payee_account_number",
           "payee_name", "payee_account_type", "ip_address"}
+# layout "account_counter": accounts only in account_id / counter_account_number, left raw with a
+# hashed copy next to them (the extract when HASH_COLUMNS does not list them)
+COPIED = ("account_id", "counter_account_number")
 
 
 def h(v: str) -> str:
@@ -31,7 +34,10 @@ def account(raw: str) -> str:
     return "ACCOUNT:" + h(raw)
 
 
-def make(path: Path, seed: int = 1, n_accounts: int = 300, n_txn: int = 4000) -> dict[str, list[str]]:
+def make(path: Path, seed: int = 1, n_accounts: int = 300, n_txn: int = 4000,
+         layout: str = "payer_payee") -> dict[str, list[str]]:
+    if layout not in ("payer_payee", "account_counter"):
+        raise ValueError(f"unknown layout {layout!r}")
     rng = np.random.default_rng(seed)
     t0 = datetime(2026, 1, 1)
     rows = []
@@ -46,7 +52,11 @@ def make(path: Path, seed: int = 1, n_accounts: int = 300, n_txn: int = 4000) ->
             "payee_account_type": "SAVINGS", "channel": "MOBILE", "txn_status": "SUCCESS",
             "device_id": f"D{payer}", "ip_address": f"10.0.{hash(payer) % 255}.1",
         }
-        rows.append({c: (h(v) if c in HASHED else v) for c, v in raw.items()})
+        row = {c: (h(v) if c in HASHED else v) for c, v in raw.items()}
+        if layout == "account_counter":
+            row.update(payer_account_number="", payee_account_number="", account_id=payer, counter_account_number=payee)
+            row.update({f"{c}__hmac": h(row[c]) for c in COPIED})
+        rows.append(row)
 
     # background: random small payments among ordinary accounts across Q1
     accs = [f"BG{i:04d}" for i in range(n_accounts)]
@@ -75,8 +85,9 @@ def make(path: Path, seed: int = 1, n_accounts: int = 300, n_txn: int = 4000) ->
     add(F, A, 38_500.0, c0 + timedelta(hours=60))
 
     rows.sort(key=lambda r: r["txn_timestamp"], reverse=True)  # like ORDER BY txn_timestamp DESC
+    columns = COLUMNS if layout == "payer_payee" else [*COLUMNS, *COPIED, *(f"{c}__hmac" for c in COPIED)]
     with open(path, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=COLUMNS, quoting=csv.QUOTE_MINIMAL)
+        w = csv.DictWriter(fh, fieldnames=columns, quoting=csv.QUOTE_MINIMAL)
         w.writeheader()
         w.writerows(rows)
     return {

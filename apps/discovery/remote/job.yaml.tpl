@@ -1,4 +1,5 @@
-# One-off discovery run. Low impact by construction:
+# One discovery Job (the whole window, one time batch of it, or the merge of the batches).
+# Low impact by construction:
 #   - hard CPU / memory limits, small requests, optional low PriorityClass
 #   - nice 10 inside the container, no retries, deadline, auto-delete after finishing
 #   - non-root (the run folder owner), no privilege escalation, all capabilities dropped
@@ -26,13 +27,7 @@ ${priority}      securityContext: {runAsUser: ${uid}, runAsGroup: ${gid}, runAsN
           image: ${image}
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-c"]
-          args:
-            - >-
-              exec nice -n 10 python -m discovery.main
-              --csv /work/in/transactions.csv --out /work/out --work /work/work
-              --config /work/code/app/config.yaml
-              --customer "$$CUSTOMER" --run-id "$$RUN_ID"
-              --expected-rows "$$EXPECTED_ROWS" --workers "$$JOB_CPU"
+          args: [${command}]
           env:
             - {name: PYTHONPATH, value: /work/code/site:/work/code/app:/work/code/benchmark}
             - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
@@ -40,6 +35,9 @@ ${priority}      securityContext: {runAsUser: ${uid}, runAsGroup: ${gid}, runAsN
             - {name: CUSTOMER, value: ${customer}}
             - {name: RUN_ID, value: ${run_label}}
             - {name: EXPECTED_ROWS, value: ${expected_rows}}
+            - {name: BATCH, value: ${batch}}
+            - {name: BATCHES, value: ${batches}}
+            - {name: SEEDS, value: ${seeds}}
             - {name: JOB_CPU, value: ${cpu_int}}
             - {name: OMP_NUM_THREADS, value: ${cpu_int}}
             - {name: OPENBLAS_NUM_THREADS, value: ${cpu_int}}

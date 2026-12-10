@@ -35,84 +35,105 @@ def _money(x: float) -> str:
     return f"{x:,.2f}"
 
 
-def evidence(store, cand: dict, account_of: list[str], examples: int) -> dict[str, Any]:
+def collect(store, cand: dict, account_of: list[str], examples: int) -> dict[str, Any]:
+    """One candidate with accounts by (hashed) name and unrounded sums, so candidates found in
+    different batches can be merged (discovery.batches) before ``evidence_from`` formats them."""
+
     src, dst = np.asarray(store.src), np.asarray(store.dst)
     amount, ts = np.asarray(store.amount).astype(np.float64), np.asarray(store.ts)
     t = cand["txns"]
-    acc = {a: {"money_in": 0.0, "money_out": 0.0, "n_in": 0, "n_out": 0} for a in cand["accounts"]}
-    flows: dict[tuple[int, int], dict] = {}
+    acc = {a: [0.0, 0.0, 0, 0] for a in cand["accounts"]}  # money in, money out, payments in, payments out
+    flows: dict[tuple[int, int], list] = {}
     for i in t:
         s, d, a, m = int(src[i]), int(dst[i]), float(amount[i]), int(ts[i])
         if s in acc:
-            acc[s]["money_out"] += a
-            acc[s]["n_out"] += 1
+            acc[s][1] += a
+            acc[s][3] += 1
         if d in acc:
-            acc[d]["money_in"] += a
-            acc[d]["n_in"] += 1
-        f = flows.setdefault((s, d), {"n_txn": 0, "amount": 0.0, "first": m, "last": m})
-        f["n_txn"] += 1
-        f["amount"] += a
-        f["first"], f["last"] = min(f["first"], m), max(f["last"], m)
+            acc[d][0] += a
+            acc[d][2] += 1
+        f = flows.setdefault((s, d), [0, 0.0, m, m])  # payments, amount, first ms, last ms
+        f[0] += 1
+        f[1] += a
+        f[2], f[3] = min(f[2], m), max(f[3], m)
+    order = np.lexsort((t, -amount[t]))[:examples]
+    return {
+        "candidate_id": cand["candidate_id"],
+        "template": cand["template"],
+        "distance": float(cand["distance"]),
+        "cycle": bool(cand["cycle"]),
+        "seed_score": float(cand["seed_score"]),
+        "rank_score": float(cand["rank_score"]),
+        "reasons": list(cand["reasons"]),
+        "n_seeds": int(cand["n_seeds"]),
+        "money": float(cand["money"]),
+        "n_txn": int(cand["n_txn"]),
+        "first_ms": int(cand["first_ms"]),
+        "last_ms": int(cand["last_ms"]),
+        "accounts": {account_of[a]: v for a, v in acc.items()},
+        "flows": [[account_of[s], account_of[d], *f] for (s, d), f in flows.items()],
+        "examples": [
+            [account_of[int(src[t[j]])], account_of[int(dst[t[j]])], float(amount[t[j]]), int(ts[t[j]])]
+            for j in order
+        ],
+    }
 
-    def role(v: dict) -> str:
-        if v["n_in"] and v["n_out"]:
+
+def evidence_from(rec: dict[str, Any], rank: int) -> dict[str, Any]:
+    def role(v: list) -> str:
+        if v[2] and v[3]:
             return "pass-through"
-        return "sender" if v["n_out"] else "receiver"
+        return "sender" if v[3] else "receiver"
 
     accounts = sorted(
         (
             {
-                "account": account_of[a],
+                "account": name,
                 "role": role(v),
-                "money_in": round(v["money_in"], 2),
-                "money_out": round(v["money_out"], 2),
-                "payments_in": v["n_in"],
-                "payments_out": v["n_out"],
+                "money_in": round(v[0], 2),
+                "money_out": round(v[1], 2),
+                "payments_in": v[2],
+                "payments_out": v[3],
             }
-            for a, v in acc.items()
+            for name, v in rec["accounts"].items()
         ),
         key=lambda r: (-(r["money_in"] + r["money_out"]), r["account"]),
     )
-    order = np.lexsort((t, -amount[t]))[:examples]
-    ex = [
-        {
-            "from": account_of[int(src[t[j]])],
-            "to": account_of[int(dst[t[j]])],
-            "amount": round(float(amount[t[j]]), 2),
-            "time_utc": _iso(int(ts[t[j]])),
-        }
-        for j in order
-    ]
+    ex = [{"from": s, "to": d, "amount": round(a, 2), "time_utc": _iso(m)} for s, d, a, m in rec["examples"]]
     ex.sort(key=lambda r: (r["time_utc"], r["from"], r["to"]))
     return {
-        "candidate_id": cand["candidate_id"],
-        "rank": cand["rank"],
-        "shape": cand["template"],
-        "shape_description": SHAPE_TEXT.get(cand["template"], cand["template"]),
-        "shape_distance": round(cand["distance"], 4),
-        "exact_shape_match": cand["distance"] < 1e-9,
-        "money_returns_to_start": cand["cycle"],
-        "score": round(cand["seed_score"], 4),
-        "rank_score": round(cand["rank_score"], 4),
-        "why_ranked": cand["reasons"],
-        "money_involved": round(cand["money"], 2),
-        "payments": cand["n_txn"],
-        "first_payment_utc": _iso(cand["first_ms"]),
-        "last_payment_utc": _iso(cand["last_ms"]),
+        "candidate_id": rec["candidate_id"],
+        "rank": rank,
+        "shape": rec["template"],
+        "shape_description": SHAPE_TEXT.get(rec["template"], rec["template"]),
+        "shape_distance": round(rec["distance"], 4),
+        "exact_shape_match": rec["distance"] < 1e-9,
+        "money_returns_to_start": rec["cycle"],
+        "score": round(rec["seed_score"], 4),
+        "rank_score": round(rec["rank_score"], 4),
+        "why_ranked": rec["reasons"],
+        "money_involved": round(rec["money"], 2),
+        "payments": rec["n_txn"],
+        "first_payment_utc": _iso(rec["first_ms"]),
+        "last_payment_utc": _iso(rec["last_ms"]),
         "accounts": accounts,
         "flows": [
             {
-                "from": account_of[s],
-                "to": account_of[d],
-                "payments": f["n_txn"],
-                "amount": round(f["amount"], 2),
-                "first_utc": _iso(f["first"]),
-                "last_utc": _iso(f["last"]),
+                "from": s,
+                "to": d,
+                "payments": n,
+                "amount": round(a, 2),
+                "first_utc": _iso(lo),
+                "last_utc": _iso(hi),
             }
-            for (s, d), f in sorted(flows.items(), key=lambda kv: (-kv[1]["amount"], kv[0]))
+            for s, d, n, a, lo, hi in sorted(rec["flows"], key=lambda f: (-f[3], f[0], f[1]))
         ],
         "example_payments": ex,
     }
+
+
+def evidence(store, cand: dict, account_of: list[str], examples: int) -> dict[str, Any]:
+    return evidence_from(collect(store, cand, account_of, examples), cand["rank"])
 
 
 def assert_no_raw_ids(evidences: list[dict]) -> None:
@@ -189,6 +210,8 @@ def render(meta: dict[str, Any], stats: dict[str, Any], evidences: list[dict], t
     w(f"| First / last payment | {stats['first_ts']} / {stats['last_ts']} |")
     w(f"| Run start / end (UTC) | {meta['started_utc']} / {meta['finished_utc']} |")
     w(f"| Transactions sent to shape search | {meta['n_seeds']:,} |")
+    if meta.get("batches"):
+        w(f"| Processed in | {meta['batches']:,} time batches of up to {meta['batch_rows']:,} rows |")
     w(f"| Candidates found / shown | {total_candidates:,} / {len(evidences):,} |")
     w("")
     w("<details><summary>Column fill (share of rows with a value)</summary>")
@@ -210,6 +233,10 @@ def render(meta: dict[str, Any], stats: dict[str, Any], evidences: list[dict], t
       "parallel, star, reticular, cycle, tree).")
     w("3. Matches of the same shape that share accounts are merged into one candidate. Candidates are ranked by how unusual "
       "the behaviour is, how closely the shape matches, the money involved and the number of accounts.")
+    if meta.get("batches"):
+        w(f"4. To stay inside the memory limit, the window was processed in {meta['batches']} consecutive time batches. "
+          "Signals and shapes use the history inside each batch. Candidates of the same shape that share accounts "
+          "across batches are merged into one.")
     w("")
     w("## Ranked candidates")
     w("")

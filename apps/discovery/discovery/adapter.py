@@ -5,6 +5,9 @@ and payee entity of every ledger row (ACCOUNT:/CARD:/CUSTOMER:/WALLET:/MERCHANT:
 txn_type. Those become ``account_id`` / ``payee_account_number`` of the benchmark schema,
 so the benchmark cache, features and isomorphism code run unchanged. The label files the
 benchmark expects are written empty: customer data has no labels.
+
+An entity column that is not hashed in place comes with a hashed copy ``<column>__hmac``
+(discovery.sql); the copy is read in its place, so raw account numbers never reach the graph.
 """
 
 from __future__ import annotations
@@ -16,6 +19,8 @@ from pathlib import Path
 
 import pandas as pd
 import polars as pl
+
+from .sql import HMAC_COPY
 
 log = logging.getLogger("discovery.adapter")
 
@@ -145,11 +150,16 @@ def load(path: str | Path, hash_columns: list[str], keep_status: list[str] | Non
     """Profile and check the extract, then map only the needed columns."""
 
     lf = scan_csv(path)
-    n, fill = profile(lf, hash_columns)
+    names = lf.collect_schema().names()
+    copies = {c for c in names if c + HMAC_COPY in names}
+    n, fill = profile(lf, [*hash_columns, *(c + HMAC_COPY for c in copies)])
+    fill = {c: f for c, f in fill.items() if not c.endswith(HMAC_COPY)}
     if expected_rows is not None and n != int(expected_rows):
         raise ValueError(f"extract has {n:,} rows, ClickHouse counted {int(expected_rows):,}: incomplete export")
-    cols = needed_columns(lf.collect_schema().names())
-    df = lf.select(cols).collect()
+    if copies:
+        log.info("accounts named from hashed copies of: %s", ", ".join(sorted(copies)))
+    cols = needed_columns(names)
+    df = lf.select([pl.col(c + HMAC_COPY).alias(c) if c in copies else pl.col(c) for c in cols]).collect()
     t, stats = to_benchmark(df, keep_status, fill=fill)
     return t, stats
 
@@ -198,8 +208,9 @@ def to_benchmark(df: pl.DataFrame, keep_status: list[str] | None = None,
         bad = t.filter(~pl.col(col).str.contains(ENTITY.pattern))
         if len(bad):
             raise ValueError(
-                f"{len(bad):,} {col} values are not hashed entity ids; add their source column "
-                "to HASH_COLUMNS (see nameOrig/nameDest choice in aml-etl clickhouse.py)"
+                f"{len(bad):,} {col} values are not hashed entity ids; their source column is neither in "
+                "HASH_COLUMNS nor in entity_columns (config), so it has no hashed copy "
+                "(see nameOrig/nameDest choice in aml-etl clickhouse.py)"
             )
 
     stats.rows_used = len(t)

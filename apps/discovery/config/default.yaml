@@ -41,6 +41,20 @@ hash_columns:
   - card_acceptor_id
   - ip_address
 
+# The columns aml-etl takes the payer / payee account from. Each one that exists and is not in
+# hash_columns also gets a hashed copy, <column>__hmac, in the extract (the column itself stays
+# as it is). The Job names accounts from the copy, so no raw account number reaches the report.
+entity_columns:
+  - payer_account_number
+  - payee_account_number
+  - account_id
+  - counter_account_number
+  - primary_account_number
+  - wallet_id
+  - customer_id
+  - card_acceptor_id
+  - merchant_name
+
 # Preflight stops when a column matching this pattern is neither hashed nor listed in
 # KEEP_COLUMNS (env), so new PII columns cannot slip through unnoticed.
 pii_pattern: "name|account|number|pan|iban|phone|mobile|msisdn|email|national|passport|address|ip_address|card"
