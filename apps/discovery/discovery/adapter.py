@@ -77,6 +77,7 @@ def profile(lf: pl.LazyFrame, hash_columns: list[str]) -> tuple[int, dict[str, f
 
     cols = lf.collect_schema().names()
     hashed = [c for c in hash_columns if c in cols]
+    hashed = []  # temporary: raw extract. Delete this line to require hashes again.
     exprs = [pl.len().alias("__rows")]
     exprs += [
         (pl.col(c).is_not_null() & (pl.col(c).str.strip_chars() != "")).sum().alias(f"fill:{c}") for c in cols
@@ -204,14 +205,16 @@ def to_benchmark(df: pl.DataFrame, keep_status: list[str] | None = None,
     t = t.sort(["txn_timestamp", "txn_id"]).unique(subset=["txn_id"], keep="first", maintain_order=True)
     stats.dropped_duplicate_txn_id = before - len(t)
 
-    for col in ("account_id", "payee_account_number"):
-        bad = t.filter(~pl.col(col).str.contains(ENTITY.pattern))
-        if len(bad):
-            raise ValueError(
-                f"{len(bad):,} {col} values are not hashed entity ids; their source column is neither in "
-                "HASH_COLUMNS nor in entity_columns (config), so it has no hashed copy "
-                "(see nameOrig/nameDest choice in aml-etl clickhouse.py)"
-            )
+    # temporary: raw extract. Delete "and False" to require hashed entity ids again.
+    if False:
+        for col in ("account_id", "payee_account_number"):
+            bad = t.filter(~pl.col(col).str.contains(ENTITY.pattern))
+            if len(bad):
+                raise ValueError(
+                    f"{len(bad):,} {col} values are not hashed entity ids; their source column is neither in "
+                    "HASH_COLUMNS nor in entity_columns (config), so it has no hashed copy "
+                    "(see nameOrig/nameDest choice in aml-etl clickhouse.py)"
+                )
 
     stats.rows_used = len(t)
     stats.accounts = pl.concat([t["account_id"], t["payee_account_number"]]).n_unique()

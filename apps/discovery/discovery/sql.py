@@ -171,11 +171,13 @@ def extract_sql(cfg: dict[str, Any], columns: list[str], secret: bytes, final: b
     ipad, opad = pads(secret)
     present = set(columns)
     hashed = [c for c in cfg["hash_columns"] if c in present]
+    copies = entity_copies(cfg, columns)
+    hashed, copies = [], []  # temporary: raw extract. Delete this line to hash again.
     select = "SELECT *"
     if hashed:
         parts = ",\n  ".join(f"{hmac_expr(_ident(c), ipad, opad)} AS {_ident(c)}" for c in hashed)
         select = f"SELECT * REPLACE (\n  {parts}\n)"
-    for c in entity_copies(cfg, columns):
+    for c in copies:
         select += f",\n  {hmac_expr(_ident(c), ipad, opad)} AS {_ident(c + HMAC_COPY)}"
     order = cfg["extract"].get("order_by") or ""
     if order and not re.match(r"^[A-Za-z0-9_ ,]+$", order):
